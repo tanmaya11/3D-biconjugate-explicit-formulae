@@ -1,0 +1,1334 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black]{hyperref}
+
+% ---------------------------------------------------------------------------
+% Figure styles
+\definecolor{activegreen}{HTML}{1A9E77}
+\definecolor{vertorange}{HTML}{D95F02}
+\tikzset{
+  edge/.style   = {draw=black!75, line width=0.5pt},
+  hidden/.style = {draw=black!75, line width=0.45pt, dash pattern=on 2pt off 1.6pt},
+  active/.style = {draw=activegreen, line width=2pt},
+  vert/.style   = {fill=black},
+  overt/.style  = {fill=vertorange},
+  cpoint/.style = {fill=vertorange!80!red},
+  facefill/.style = {fill=activegreen!22, draw=none},
+  vlabel/.style = {font=\scriptsize, inner sep=2.5pt},
+}
+
+% ---------------------------------------------------------------------------
+% Notation
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{^{\top}}
+\newcommand{\hV}{\widehat V}
+\newcommand{\hx}{\widehat x}
+\newcommand{\hd}{\widehat d}
+\newcommand{\fss}{f^{**}}
+\newcommand{\cav}{\widehat{\operatorname{cav}}\,}
+\newcommand{\inv}{^{-1}}
+\newcommand{\bmat}[1]{\bigl[\,#1\,\bigr]}
+\newcommand{\paragraphhead}[1]{\par\medskip\noindent\textbf{#1}\ }
+\newcommand{\Formula}{\paragraphhead{Formula.}}
+\newcommand{\Example}[1]{\paragraphhead{Example} (Figure~\ref{#1}).\ }
+
+\setlength{\jot}{4pt}
+\allowdisplaybreaks
+
+\title{Explicit envelopes of quadratics with one positive or one negative
+eigenvalue on polytopes in $\R^3$\\[4pt]
+\large Catalog of cell formulas with examples, including quadratic-over-linear functions}
+\date{November 4, 2026}
+\author{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a quadratic function $f(x)=\tfrac12 x\T Qx+q\T x+c$ on a polytope
+$\Omega\subset\R^3$, the convex envelope $\fss$ is piecewise defined on cells,
+each determined by the faces of $\Omega$ that are active on it. We catalog
+closed-form cell formulas for every cell type that arises when $Q$ has exactly
+one positive eigenvalue, where the active faces are vertices and convex edges.
+The formulas range from affine functions through quadratic-over-linear and
+cubic-over-quadratic expressions to radicals of degree at most four. Each
+formula is accompanied by a worked example. We extend the catalog to concave
+envelopes when $Q$ has one negative eigenvalue, to quadratic-over-linear
+functions, and to cells involving strictly convex $2$-faces when $Q$ has two
+positive eigenvalues. We also enumerate the possible cell types in dimension
+three, and check every formula against linear programming.
+\end{abstract}
+
+% ===========================================================================
+\section*{Notation}
+
+Throughout, $f(x)=\tfrac12 x\T Qx+q\T x+c$ where $Q$ has exactly one positive
+eigenvalue; the active faces of a cell are vertices and convex edges.
+\begin{itemize}
+  \item Vertices $V_1,V_2,\dots$; \ $\hV=(1,V)$, \ $\hx=(1,x)$.
+  \item Edge $E_{ij}$ from $V_i$ to $V_j$, direction $d_{ij}=V_j-V_i$,
+        $\hd_{ij}=(0,d_{ij})$, and
+        $f(V_i+\tau d_{ij})=f(V_i)+\beta_{ij}\tau+\alpha_{ij}\tau^2$.
+  \item Contribution of an edge point with weight $p$ and weighted position $q$
+        (the point $V_i+\frac{q}{p}d_{ij}$):
+        \[
+          C_{ij}(p,q)=p\,f(V_i)+\beta_{ij}\,q+\alpha_{ij}\frac{q^2}{p}.
+        \]
+  \item All weights are obtained from the stated vector identity
+        $\hx=\sum(\text{weight})\times(\text{vector})$ by inverting the matrix of
+        those vectors, as in Section~\ref{sec:flat} (equivalently, by Cramer's
+        rule); they are affine in $x$ unless stated otherwise.
+\end{itemize}
+
+\begin{table}[ht]
+\centering\small
+\caption{Cell types covered by the catalog.}
+\label{tab:types}
+\begin{tabular}{@{}lll@{}}
+\toprule
+cell type & active faces & kind of formula\\
+\midrule
+1.\ Flat & 4 vertices & affine\\
+2.\ Edge with vertices & 1 edge, 2 vertices & quadratic / linear\\
+3.\ Two skew edges & 2 edges & cubic / quadratic\\
+4.\ Star & 3 edges through one vertex & square of an affine function\\
+5.\ Parallel edges with a vertex & 2 parallel edges, 1 vertex & quadratic / linear\\
+6.\ Skew edges with a vertex & 2 skew edges, 1 vertex & radicals, degree $\le 4$\\
+7.\ Quartic example of 6 & 2 skew edges, 1 vertex & Ferrari\\
+8.\ Flat cell with edge points & 4 faces, at least one edge & affine (radical constants)\\
+9.\ Adjacent edges with a vertex & 2 adjacent edges, 1 vertex & quadratic / linear\\
+10.\ Path of three edges & 3 edges $A-B-C-D$ & quadratic polynomial\\
+11.\ Extensions & concave envelopes; quadratic / linear & via Sections 1--10\\
+12.\ Strictly convex faces & 2-face with vertex, edge or 2-face & rational or one root\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Scope}
+
+For a quadratic $f$ on a polytope in $\R^3$, which envelope this catalog gives
+depends on the numbers of positive and negative eigenvalues of $Q$ (the
+signature, which no affine change of variables alters); see
+Table~\ref{tab:scope}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Envelopes covered, by signature of $Q$.}
+\label{tab:scope}
+\begin{tabular}{@{}llll@{}}
+\toprule
+signature of $Q$ & example & convex envelope & concave envelope\\
+\midrule
+$(+,-,-)$ & $x_1^2-x_2^2-x_3^2$, \ $x_1x_2+x_2x_3+x_1x_3$ & Sections 1--10 & via Section 12\\
+$(+,-,0)$ & $x_1x_2$, \ $\ell_1(x)\,\ell_2(x)$ & Sections 1--10 & Section 11.1\\
+$(+,+,-)$ & $x_1^2+x_2^2-x_3^2$ & Section 12 & Section 11.1\\
+$(-,-,\cdot)$, $(-,\cdot,\cdot)$ & concave & vertex values (Section 1) & $f$ itself\\
+$(+,\cdot,\cdot)$, $(+,+,\cdot)$ & convex & $f$ itself & vertex values\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sections 1--10 give the convex envelope when $Q$ has at most one positive
+eigenvalue, and Section~\ref{sec:concave} the concave envelope when it has at
+most one negative eigenvalue. With two positive eigenvalues, a face of
+dimension~2 can be strictly convex; Section~\ref{sec:faces} treats the cells
+this creates, which need at most one square root of a quantity depending on
+$x$ (Paper~1, Proposition~5). The concave envelope for signature $(+,-,-)$ is
+the remaining case. Section~\ref{sec:qol} extends every covered case to
+quotients by a linear function positive on the domain. Not covered: functions
+with several quadratic pieces, and polynomials of higher degree.
+
+% ===========================================================================
+\section{Flat cell}\label{sec:flat}
+
+\Formula
+With $M=\bmat{\hV_1\ \hV_2\ \hV_3\ \hV_4}$, the $4\times4$ matrix whose
+columns are $(1,V_k)$,
+\[
+\begin{pmatrix}a_1\\a_2\\a_3\\a_4\end{pmatrix}
+ = M\inv\begin{pmatrix}1\\x_1\\x_2\\x_3\end{pmatrix},
+\qquad
+\fss(x)=\sum_k a_k\,f(V_k)
+ =\bigl(f(V_1),f(V_2),f(V_3),f(V_4)\bigr)\,M\inv\begin{pmatrix}1\\x\end{pmatrix}.
+\]
+
+\begin{figure}[ht]
+\centering
+% fig01
+\begin{tikzpicture}[line cap=round,line join=round]
+\draw[edge] (-2.038,-0.563) -- (2.480,0.778);
+\draw[edge] (-2.038,-0.563) -- (-0.797,2.233);
+\draw[edge] (-2.038,-0.563) -- (0.354,-2.447);
+\draw[edge] (2.480,0.778) -- (-0.797,2.233);
+\draw[edge] (2.480,0.778) -- (0.354,-2.447);
+\draw[hidden] (-0.797,2.233) -- (0.354,-2.447);
+\fill[vert] (-2.038,-0.563) circle (1.4pt);
+\node[vlabel,anchor=15] at (-2.038,-0.563) {$V_{1}\,(2, -1, 0)$};
+\fill[vert] (2.480,0.778) circle (1.4pt);
+\node[vlabel,anchor=197] at (2.480,0.778) {$V_{2}\,(-1, 2, 1)$};
+\fill[vert] (-0.797,2.233) circle (1.4pt);
+\node[vlabel,anchor=290] at (-0.797,2.233) {$V_{3}\,(0, -1, 2)$};
+\fill[vert] (0.354,-2.447) circle (1.4pt);
+\node[vlabel,anchor=98] at (0.354,-2.447) {$V_{4}\,(1, 1, -2)$};
+\end{tikzpicture}
+\caption{Domain of Example~1: tetrahedron E (no convex edges).}
+\label{fig:1}
+\end{figure}
+
+\Example{fig:1}
+$f=x_1x_2+x_2x_3+x_1x_3$ on the tetrahedron $V_1=(2,-1,0)$, $V_2=(-1,2,1)$,
+$V_3=(0,-1,2)$, $V_4=(1,1,-2)$ (no convex edges). Values
+$f(V_k)=-2,-1,-2,-3$;
+\[
+M=\begin{pmatrix}1&1&1&1\\2&-1&0&1\\-1&2&-1&1\\0&1&2&-2\end{pmatrix},
+\qquad
+M\inv=\frac1{10}\begin{pmatrix}-5&10&5&5\\-2&4&6&4\\9&-8&-7&-3\\8&-6&-4&-6\end{pmatrix},
+\]
+so that
+\begin{gather*}
+a_1=\tfrac12(2x_1+x_2+x_3-1),\qquad a_2=\tfrac15(2x_1+3x_2+2x_3-1),\\
+a_3=\tfrac1{10}(9-8x_1-7x_2-3x_3),\qquad a_4=\tfrac15(4-3x_1-2x_2-3x_3),\\[2pt]
+\fss(x)=x_1+x_2+x_3-3.
+\end{gather*}
+
+% ===========================================================================
+\section{One edge with vertices}\label{sec:edge}
+
+\Formula
+The cell uses the edge $E_{ij}$ and two further vertices $V_m$, $V_{m'}$.
+Their weights are $a_m$, $a_{m'}$; the edge point has weight $p$ and weighted
+position $q=p\tau$, so it is the point $V_i+\frac qp d_{ij}$. With
+$M=\bmat{\hV_m\ \hV_{m'}\ \hV_i\ \hd_{ij}}$,
+\[
+(a_m,a_{m'},p,q)\T=M\inv(1,x_1,x_2,x_3)\T,
+\qquad\text{and}\qquad
+\fss(x)=a_m f(V_m)+a_{m'}f(V_{m'})+C_{ij}(p,q).
+\]
+
+\begin{figure}[ht]
+\centering
+% fig02
+\begin{tikzpicture}[line cap=round,line join=round]
+\draw[edge] (-1.734,0.383) -- (-1.424,-2.576);
+\draw[hidden] (-1.734,0.383) -- (2.580,0.089);
+\draw[edge] (-1.734,0.383) -- (0.578,2.104);
+\draw[edge] (-1.424,-2.576) -- (2.580,0.089);
+\draw[edge] (-1.424,-2.576) -- (0.578,2.104);
+\draw[edge] (2.580,0.089) -- (0.578,2.104);
+\draw[active] (-1.734,0.383) -- (0.578,2.104);
+\fill[vert] (-1.734,0.383) circle (1.4pt);
+\node[vlabel,anchor=348] at (-1.734,0.383) {$V_{1}\,(0, 0, 0)$};
+\fill[overt] (-1.424,-2.576) circle (2.2pt);
+\node[vlabel,anchor=61] at (-1.424,-2.576) {$V_{2}\,(3, 1, 0)$};
+\fill[overt] (2.580,0.089) circle (2.2pt);
+\node[vlabel,anchor=182] at (2.580,0.089) {$V_{3}\,(1, 3, 1)$};
+\fill[vert] (0.578,2.104) circle (1.4pt);
+\node[vlabel,anchor=255] at (0.578,2.104) {$V_{4}\,(2, 2, 3)$};
+\end{tikzpicture}
+\caption{Domain of Example~2: tetrahedron A; active edge $E_{14}$ (green) and
+vertices $V_2$, $V_3$ (orange).}
+\label{fig:2}
+\end{figure}
+
+\Example{fig:2}
+$f=x_1x_2$ on tetrahedron A: $V_1=(0,0,0)$, $V_2=(3,1,0)$, $V_3=(1,3,1)$,
+$V_4=(2,2,3)$. Cell: $E_{14}$ ($\alpha=4$, $\beta=0$), $V_2$, $V_3$, so $m=2$,
+$m'=3$, $i=1$, $j=4$:
+\[
+M=\begin{pmatrix}1&1&1&0\\3&1&0&2\\1&3&0&2\\0&1&0&3\end{pmatrix},
+\qquad
+M\inv=\frac1{20}\begin{pmatrix}0&7&-1&-4\\0&-3&9&-4\\20&-4&-8&8\\0&1&-3&8\end{pmatrix},
+\]
+so that
+\begin{gather*}
+a_2=\tfrac1{20}(7x_1-x_2-4x_3),\qquad a_3=\tfrac1{20}(-3x_1+9x_2-4x_3),\\
+p=\tfrac15(5-x_1-2x_2+2x_3),\qquad q=\tfrac1{20}(x_1-3x_2+8x_3),\\[2pt]
+\fss(x)=\frac35(x_1+2x_2-2x_3)+\frac{(x_1-3x_2+8x_3)^2}{20\,(5-x_1-2x_2+2x_3)}.
+\end{gather*}
+
+% ===========================================================================
+\section{Two skew edges}\label{sec:skew}
+
+\Formula
+The cell uses two skew edges $E_{ij}$ and $E_{kl}$. The point on $E_{ij}$ has
+weight $p_1$ and weighted position $q_1$ (it is $V_i+\frac{q_1}{p_1}d_{ij}$),
+and likewise $p_2$, $q_2$ on $E_{kl}$. With
+$M=\bmat{\hV_i\ \hd_{ij}\ \hV_k\ \hd_{kl}}$,
+\[
+(p_1,q_1,p_2,q_2)\T=M\inv(1,x_1,x_2,x_3)\T,
+\qquad\text{and}\qquad
+\fss(x)=C_{ij}(p_1,q_1)+C_{kl}(p_2,q_2).
+\]
+
+\begin{figure}[ht]
+\centering
+% fig03
+\begin{tikzpicture}[line cap=round,line join=round]
+\draw[hidden] (2.480,-0.790) -- (-2.200,0.464);
+\draw[edge] (2.480,-0.790) -- (-0.419,-2.159);
+\draw[edge] (2.480,-0.790) -- (0.140,2.486);
+\draw[edge] (-2.200,0.464) -- (-0.419,-2.159);
+\draw[edge] (-2.200,0.464) -- (0.140,2.486);
+\draw[edge] (-0.419,-2.159) -- (0.140,2.486);
+\draw[active] (2.480,-0.790) -- (-0.419,-2.159);
+\draw[active] (-2.200,0.464) -- (0.140,2.486);
+\fill[vert] (2.480,-0.790) circle (1.4pt);
+\node[vlabel,anchor=162] at (2.480,-0.790) {$V_{1}\,(-1, 0, 0)$};
+\fill[vert] (-2.200,0.464) circle (1.4pt);
+\node[vlabel,anchor=348] at (-2.200,0.464) {$V_{2}\,(3, 2, 1)$};
+\fill[vert] (-0.419,-2.159) circle (1.4pt);
+\node[vlabel,anchor=79] at (-0.419,-2.159) {$V_{3}\,(0, 3, -1)$};
+\fill[vert] (0.140,2.486) circle (1.4pt);
+\node[vlabel,anchor=267] at (0.140,2.486) {$V_{4}\,(1, 1, 3)$};
+\end{tikzpicture}
+\caption{Domain of Example~3: tetrahedron C; active skew edges $E_{13}$ and
+$E_{24}$ (green).}
+\label{fig:3}
+\end{figure}
+
+\Example{fig:3}
+$f=x_1x_2$ on tetrahedron C: $V_1=(-1,0,0)$, $V_2=(3,2,1)$, $V_3=(0,3,-1)$,
+$V_4=(1,1,3)$. Cell: $E_{13}$ ($f=3\tau^2-3\tau$ along it) and $E_{24}$
+($f=2\tau^2-7\tau+6$). Here $i=1$, $j=3$, $k=2$, $l=4$. The edge directions
+are
+\begin{align*}
+d_{13}&=V_3-V_1=(0,3,-1)-(-1,0,0)=(1,3,-1),\\
+d_{24}&=V_4-V_2=(1,1,3)-(3,2,1)=(-2,-1,2),
+\end{align*}
+so $\hd_{13}=(0,1,3,-1)$ and $\hd_{24}=(0,-2,-1,2)$, and along the edges
+\[
+f(V_1+\tau d_{13})=(-1+\tau)(3\tau)=3\tau^2-3\tau,\qquad
+f(V_2+\tau d_{24})=(3-2\tau)(2-\tau)=2\tau^2-7\tau+6.
+\]
+Then
+\[
+M=\begin{pmatrix}1&0&1&0\\-1&1&3&-2\\0&3&2&-1\\0&-1&1&2\end{pmatrix},
+\qquad
+M\inv=\frac15\begin{pmatrix}4&-1&0&-1\\-1&-1&2&0\\1&1&0&1\\-1&-1&1&2\end{pmatrix},
+\]
+so that
+\begin{gather*}
+p_1=\tfrac15(4-x_1-x_3),\quad q_1=\tfrac15(2x_2-x_1-1),\quad
+p_2=\tfrac15(x_1+x_3+1),\quad q_2=\tfrac15(x_2+2x_3-x_1-1),\\[2pt]
+\fss(x)=\frac{G(x)}{(x_1+x_3-4)(x_1+x_3+1)},
+\end{gather*}
+\begin{multline*}
+G(x)=3x_1^3-x_1^2x_2+3x_1^2x_3-9x_1^2-2x_1x_2^2-2x_1x_2x_3+15x_1x_2+6x_1x_3\\
+-27x_1-2x_2^2x_3-4x_2^2-x_2x_3^2+3x_2x_3+16x_2+3x_3-15.
+\end{multline*}
+
+% ===========================================================================
+\section{Star: edges through a common vertex}\label{sec:star}
+
+\Formula
+The cell uses edges $E_{1k}$ through the common vertex $V_1$. The point on
+$E_{1k}$ has weight $\lambda_k$ and position $\tau_k$; its weighted position
+$w_k=\lambda_k\tau_k$ is fixed by $x$. With
+$D=\bmat{d_{12}\ d_{13}\ \cdots}$, the matrix of edge directions,
+\[
+w=D\inv(x-V_1),\qquad
+\lambda_k=\frac{\sqrt{\alpha_{1k}}\,w_k}{\sum_j\sqrt{\alpha_{1j}}\,w_j},\qquad
+\tau_k=\frac{w_k}{\lambda_k},
+\]
+and
+\[
+\fss(x)=f(V_1)+\sum_k\beta_{1k}w_k+\Bigl(\sum_k\sqrt{\alpha_{1k}}\,w_k\Bigr)^2.
+\]
+
+\begin{figure}[ht]
+\centering
+% fig04
+\begin{tikzpicture}[line cap=round,line join=round]
+\draw[edge] (-1.734,0.383) -- (-1.424,-2.576);
+\draw[hidden] (-1.734,0.383) -- (2.580,0.089);
+\draw[edge] (-1.734,0.383) -- (0.578,2.104);
+\draw[edge] (-1.424,-2.576) -- (2.580,0.089);
+\draw[edge] (-1.424,-2.576) -- (0.578,2.104);
+\draw[edge] (2.580,0.089) -- (0.578,2.104);
+\draw[active] (-1.734,0.383) -- (-1.424,-2.576);
+\draw[active] (-1.734,0.383) -- (2.580,0.089);
+\draw[active] (-1.734,0.383) -- (0.578,2.104);
+\fill[overt] (-1.734,0.383) circle (2.2pt);
+\node[vlabel,anchor=348] at (-1.734,0.383) {$V_{1}\,(0, 0, 0)$};
+\fill[vert] (-1.424,-2.576) circle (1.4pt);
+\node[vlabel,anchor=61] at (-1.424,-2.576) {$V_{2}\,(3, 1, 0)$};
+\fill[vert] (2.580,0.089) circle (1.4pt);
+\node[vlabel,anchor=182] at (2.580,0.089) {$V_{3}\,(1, 3, 1)$};
+\fill[vert] (0.578,2.104) circle (1.4pt);
+\node[vlabel,anchor=255] at (0.578,2.104) {$V_{4}\,(2, 2, 3)$};
+\end{tikzpicture}
+\caption{Domain of Example~4: tetrahedron A; active edges $E_{12}$, $E_{13}$,
+$E_{14}$ through $V_1$ (orange).}
+\label{fig:4}
+\end{figure}
+
+\Example{fig:4}
+$f=x_1x_2$ on tetrahedron A. Cell: $E_{12}$, $E_{13}$, $E_{14}$
+($\alpha=3,3,4$; $\beta=0$; $f(V_1)=0$). Here $V_1=0$ and
+\[
+D=\begin{pmatrix}3&1&2\\1&3&2\\0&1&3\end{pmatrix},
+\qquad
+D\inv=\frac1{20}\begin{pmatrix}7&-1&-4\\-3&9&-4\\1&-3&8\end{pmatrix},
+\]
+so that
+\begin{gather*}
+w_2=\tfrac1{20}(7x_1-x_2-4x_3),\qquad w_3=\tfrac1{20}(-3x_1+9x_2-4x_3),\qquad
+w_4=\tfrac1{20}(x_1-3x_2+8x_3),\\[2pt]
+\fss(x)=\Bigl(\frac{\sqrt3}{5}(x_1+2x_2-2x_3)+\frac1{10}(x_1-3x_2+8x_3)\Bigr)^2.
+\end{gather*}
+
+% ===========================================================================
+\section{Parallel edges with a vertex}\label{sec:parallel}
+
+\Formula
+The cell uses two parallel edges $E_{ii'}$ and $E_{jj'}$, with
+$d=d_{ii'}=-d_{jj'}$ and $\alpha=\alpha_{ii'}=\alpha_{jj'}$, and a vertex
+$V_k$. The edge points have weights $\lambda$ (on $E_{ii'}$) and $\mu$ (on
+$E_{jj'}$), the vertex has weight $\nu$, and $R$ is the total weighted shift
+along $d$, shared between the two edges as $S$ on $E_{ii'}$ and $R-S$ on
+$E_{jj'}$. With $M=\bmat{\hV_i\ \hV_j\ \hV_k\ \hd}$,
+\[
+(\lambda,\mu,\nu,R)\T=M\inv(1,x_1,x_2,x_3)\T,
+\]
+the optimal share is
+$S^*=\lambda\bigl(2\alpha R-(\beta_{ii'}+\beta_{jj'})\mu\bigr)/\bigl(2\alpha(\lambda+\mu)\bigr)$,
+and
+\[
+\fss(x)=\lambda f(V_i)+\mu f(V_j)+\nu f(V_k)
++\frac{4\alpha^2R^2+4\alpha R(\beta_{ii'}\lambda-\beta_{jj'}\mu)-(\beta_{ii'}+\beta_{jj'})^2\lambda\mu}
+       {4\alpha(\lambda+\mu)}.
+\]
+
+\begin{figure}[ht]
+\centering
+% fig05
+\begin{tikzpicture}[line cap=round,line join=round]
+\draw[edge] (-1.967,0.339) -- (-0.527,-0.484);
+\draw[hidden] (-1.967,0.339) -- (0.527,0.484);
+\draw[edge] (-1.967,0.339) -- (0.000,2.340);
+\draw[edge] (-1.967,0.339) -- (0.000,-2.340);
+\draw[edge] (1.967,-0.339) -- (-0.527,-0.484);
+\draw[hidden] (1.967,-0.339) -- (0.527,0.484);
+\draw[edge] (1.967,-0.339) -- (0.000,2.340);
+\draw[edge] (1.967,-0.339) -- (0.000,-2.340);
+\draw[edge] (-0.527,-0.484) -- (0.000,2.340);
+\draw[edge] (-0.527,-0.484) -- (0.000,-2.340);
+\draw[hidden] (0.527,0.484) -- (0.000,2.340);
+\draw[hidden] (0.527,0.484) -- (0.000,-2.340);
+\draw[active] (-1.967,0.339) -- (0.527,0.484);
+\draw[active] (1.967,-0.339) -- (-0.527,-0.484);
+\fill[vert] (-1.967,0.339) circle (1.4pt);
+\node[vlabel,anchor=350] at (-1.967,0.339) {$V_{1}\,(1, 1, 0)$};
+\fill[vert] (1.967,-0.339) circle (1.4pt);
+\node[vlabel,anchor=170] at (1.967,-0.339) {$V_{2}\,(3, 1, 0)$};
+\fill[vert] (-0.527,-0.484) circle (1.4pt);
+\node[vlabel,anchor=43] at (-0.527,-0.484) {$V_{3}\,(2, 0, \tfrac{1}{2})$};
+\fill[vert] (0.527,0.484) circle (1.4pt);
+\node[vlabel,anchor=223] at (0.527,0.484) {$V_{4}\,(2, 2, -\tfrac{1}{2})$};
+\fill[overt] (0.000,2.340) circle (2.2pt);
+\node[vlabel,anchor=270] at (0.000,2.340) {$V_{5}\,(2, 1, \tfrac{3}{2})$};
+\fill[overt] (0.000,-2.340) circle (2.2pt);
+\node[vlabel,anchor=90] at (0.000,-2.340) {$V_{6}\,(2, 1, -\tfrac{3}{2})$};
+\end{tikzpicture}
+\caption{Domain of Example~5: the octahedron; active parallel edges $E_{14}$,
+$E_{23}$ (green) and vertex $V_5$ or $V_6$ (orange).}
+\label{fig:5}
+\end{figure}
+
+\Example{fig:5}
+$f=x_1x_2$ on the octahedron $V_1=(1,1,0)$, $V_2=(3,1,0)$,
+$V_3=(2,0,\frac12)$, $V_4=(2,2,-\frac12)$, $V_5=(2,1,\frac32)$,
+$V_6=(2,1,-\frac32)$. Edges $E_{14}$, $E_{23}$ with $d=(1,1,-\frac12)$,
+$\alpha=1$, $\beta_{14}=2$, $\beta_{23}=-4$; $f(V_1)=1$, $f(V_2)=3$,
+$f(V_5)=f(V_6)=2$; $R=x_2-1$.
+
+\emph{Cell with $V_5$:} $i=1$, $j=2$, $k=5$,
+\[
+M=\begin{pmatrix}1&1&1&0\\1&3&2&1\\1&1&1&1\\0&0&\frac32&-\frac12\end{pmatrix},
+\qquad
+M\inv=\frac16\begin{pmatrix}7&-3&2&-2\\1&3&-4&-2\\-2&0&2&4\\-6&0&6&0\end{pmatrix},
+\]
+so that $\lambda=\frac16(7-3x_1+2x_2-2x_3)$,
+$\mu=\frac16(3x_1-4x_2-2x_3+1)$, $\nu=\frac13(x_2+2x_3-1)$,
+\[
+\fss(x)=-\frac{9x_1^2+6x_1x_2-24x_1x_3-6x_1-16x_2^2-52x_2x_3+74x_2-4x_3^2+64x_3-31}
+             {12\,(x_2+2x_3-4)}.
+\]
+
+\emph{Cell with $V_6$:} $k=6$,
+\[
+M=\begin{pmatrix}1&1&1&0\\1&3&2&1\\1&1&1&1\\0&0&-\frac32&-\frac12\end{pmatrix},
+\qquad
+M\inv=\frac16\begin{pmatrix}5&-3&4&2\\-1&3&-2&2\\2&0&-2&-4\\-6&0&6&0\end{pmatrix},
+\]
+so that $\lambda=\frac16(5-3x_1+4x_2+2x_3)$,
+$\mu=\frac16(3x_1-2x_2+2x_3-1)$, $\nu=\frac13(1-x_2-2x_3)$,
+\[
+\fss(x)=\frac{9x_1^2+30x_1x_2+24x_1x_3-30x_1+32x_2^2+44x_2x_3-34x_2-4x_3^2-56x_3+29}
+             {12\,(x_2+2x_3+2)}.
+\]
+
+% ===========================================================================
+\section{Skew edges with a vertex}\label{sec:skewvertex}
+
+\Formula
+The cell uses two skew edges $P+\tau_1d_1$ and $R+\tau_2d_2$ and a vertex
+$W$. The vertex has weight $a$; the edge points have weights $\lambda_1$,
+$\lambda_2$ and weighted positions $w_1=\lambda_1\tau_1$,
+$w_2=\lambda_2\tau_2$. Along the edges,
+\[
+f(P+\tau d_1)=f(P)+\beta_1\tau+\alpha_1\tau^2,\qquad
+f(R+\tau d_2)=f(R)+\beta_2\tau+\alpha_2\tau^2.
+\]
+\begin{enumerate}
+\item \emph{Relation.} Let
+  $r=(r_a,r_{\lambda_1},r_{w_1},r_{\lambda_2},r_{w_2})$ span the null space of
+  the $4\times5$ matrix
+  \[
+  \bmat{\widehat W\ \ \widehat P\ \ \hd_1\ \ \widehat R\ \ \hd_2};
+  \]
+  it does not depend on $x$.
+\item \emph{Conic} (independent of $x$):
+  \begin{multline*}
+  K:\quad r_af(W)+r_{\lambda_1}\bigl(f(P)-\alpha_1\tau_1^2\bigr)+r_{w_1}\bigl(\beta_1+2\alpha_1\tau_1\bigr)\\
+  +r_{\lambda_2}\bigl(f(R)-\alpha_2\tau_2^2\bigr)+r_{w_2}\bigl(\beta_2+2\alpha_2\tau_2\bigr)=0.
+  \end{multline*}
+\item \emph{Bilinear curve} (coefficients affine in $x$):
+  \[
+  H_x:\quad\det\bmat{\hx\ \ \widehat W\ \ \widehat P+\tau_1\hd_1\ \ \widehat R+\tau_2\hd_2}=0.
+  \]
+\item \emph{Positions.} $(\tau_1,\tau_2)$ is the unique point of $K\cap H_x$ in
+  $(0,1)^2$ whose weights in step~5 are nonnegative. Eliminating $\tau_2$ gives
+  a polynomial in $\tau_1$ of degree
+  $2+[r_{\lambda_1}\ne0]+[r_{\lambda_2}\ne0]$, with coefficients polynomial in
+  $x$: a quartic, solved by Ferrari's formula (Section~\ref{sec:quartic}), or a
+  cubic, solved as below. (If $r_{\lambda_1}=r_{\lambda_2}=0$ the edges are
+  parallel: Section~\ref{sec:parallel}.)
+\item \emph{Value.} With $Y_k$ the two contact points, $(a,\lambda_1,\lambda_2)$
+  solve $\hx=a\widehat W+\lambda_1\widehat Y_1+\lambda_2\widehat Y_2$, and
+  \[
+  \fss(x)=a\,f(W)+\lambda_1f(Y_1)+\lambda_2f(Y_2).
+  \]
+\end{enumerate}
+
+\noindent\emph{Root of a cubic} $u^3+bu^2+cu+d=0$: with $u=y-\frac b3$,
+$p=c-\frac{b^2}3$, $q=\frac{2b^3}{27}-\frac{bc}3+d$,
+$\Delta=\frac{q^2}4+\frac{p^3}{27}$,
+\begin{alignat*}{2}
+y&=\sqrt[3]{-\tfrac q2+\sqrt\Delta}+\sqrt[3]{-\tfrac q2-\sqrt\Delta}&\qquad&(\Delta\ge0),\\
+y&=2\sqrt{-\tfrac p3}\,\cos\Bigl(\tfrac13\arccos\Bigl(\frac{-q/2}{(-p/3)^{3/2}}\Bigr)-\frac{2\pi k}3\Bigr)&&(\Delta<0),
+\end{alignat*}
+with $k\in\{0,1,2\}$ chosen by the rule in step~4.
+
+\begin{figure}[ht]
+\centering
+% fig06
+\begin{tikzpicture}[line cap=round,line join=round]
+\draw[edge] (-1.967,0.339) -- (-0.527,-0.484);
+\draw[hidden] (-1.967,0.339) -- (0.527,0.484);
+\draw[edge] (-1.967,0.339) -- (0.000,2.340);
+\draw[edge] (-1.967,0.339) -- (0.000,-2.340);
+\draw[edge] (1.967,-0.339) -- (-0.527,-0.484);
+\draw[hidden] (1.967,-0.339) -- (0.527,0.484);
+\draw[edge] (1.967,-0.339) -- (0.000,2.340);
+\draw[edge] (1.967,-0.339) -- (0.000,-2.340);
+\draw[edge] (-0.527,-0.484) -- (0.000,2.340);
+\draw[edge] (-0.527,-0.484) -- (0.000,-2.340);
+\draw[hidden] (0.527,0.484) -- (0.000,2.340);
+\draw[hidden] (0.527,0.484) -- (0.000,-2.340);
+\draw[active] (1.967,-0.339) -- (0.000,-2.340);
+\draw[active] (-0.527,-0.484) -- (0.000,2.340);
+\fill[vert] (-1.967,0.339) circle (1.4pt);
+\node[vlabel,anchor=350] at (-1.967,0.339) {$V_{1}\,(1, 1, 0)$};
+\fill[vert] (1.967,-0.339) circle (1.4pt);
+\node[vlabel,anchor=170] at (1.967,-0.339) {$V_{2}\,(3, 1, 0)$};
+\fill[vert] (-0.527,-0.484) circle (1.4pt);
+\node[vlabel,anchor=43] at (-0.527,-0.484) {$V_{3}\,(2, 0, \tfrac{1}{2})$};
+\fill[overt] (0.527,0.484) circle (2.2pt);
+\node[vlabel,anchor=223] at (0.527,0.484) {$V_{4}\,(2, 2, -\tfrac{1}{2})$};
+\fill[vert] (0.000,2.340) circle (1.4pt);
+\node[vlabel,anchor=270] at (0.000,2.340) {$V_{5}\,(2, 1, \tfrac{3}{2})$};
+\fill[vert] (0.000,-2.340) circle (1.4pt);
+\node[vlabel,anchor=90] at (0.000,-2.340) {$V_{6}\,(2, 1, -\tfrac{3}{2})$};
+\end{tikzpicture}
+\caption{Domain of Example~6: the octahedron; active skew edges $E_{26}$,
+$E_{35}$ (green) and vertex $V_4$ (orange).}
+\label{fig:6}
+\end{figure}
+
+\Example{fig:6}
+$f=x_1x_2+x_2x_3+x_1x_3$ on the octahedron above. Cell: $E_{26}$
+($f=\frac32\tau^2-7\tau+3$), $E_{35}$ ($f=\tau^2+\frac92\tau+1$), $V_4$
+($f=2$). Put
+\begin{gather*}
+L=3x_1-x_2-2x_3-5,\qquad M=3x_1+2x_2-2x_3-11,\\
+N=12x_1^2-19x_1x_2-32x_1x_3-38x_1-6x_2^2+2x_2x_3+55x_2+16x_3^2+84x_3+26.
+\end{gather*}
+With $P=V_2$, $d_1=d_{26}$, $R=V_3$, $d_2=d_{35}$, $W=V_4$, the relation is
+$r=(1,-1,-1,0,-1)$, the conic is the parabola
+\[
+K:\quad\tau_2=\tfrac34(\tau_1-1)^2,
+\]
+and
+\[
+H_x:\quad\bigl(\tfrac{11}2-\tfrac32x_1-x_2+x_3\bigr)\tau_1\tau_2+(3x_1-x_2-2x_3-5)\tau_1
++\bigl(\tfrac32x_1+x_2-x_3-\tfrac{11}2\bigr)\tau_2+x_2+2x_3-1=0.
+\]
+Since $r_{\lambda_2}=0$ (the weight on $E_{35}$ is constant), the elimination
+is a cubic. Written for the weight $u$ on $E_{26}$, step~4 selects the largest
+real root of
+\[
+u^3-\frac L3u^2+\frac18(x_1-2)^2M=0,
+\]
+that is, with $p=-\frac{L^2}{27}$,
+$q=-\frac{2L^3}{729}+\frac{(x_1-2)^2M}{8}$,
+$\Delta=\frac{q^2}4+\frac{p^3}{27}$:
+\begin{alignat*}{2}
+u&=\frac L9+\sqrt[3]{-\tfrac q2+\sqrt\Delta}+\sqrt[3]{-\tfrac q2-\sqrt\Delta}&\qquad&(\Delta\ge0),\\
+u&=\frac L9+\frac{2|L|}9\cos\Bigl(\tfrac13\arccos\Bigl(-\frac q2\cdot\frac{729}{|L|^3}\Bigr)\Bigr)&&(\Delta<0),
+\end{alignat*}
+and
+\[
+\fss(x)=\frac{-6u^2+4Lu-\frac12N}{M}+\frac{3(x_1-2)^2}{2u}.
+\]
+All weights in terms of $u=p_1$ (the weight on $E_{26}$):
+\begin{gather*}
+a=\frac{-6u+3x_1+2x_2-2x_3-5}{6},\qquad q_1=u-x_1+2,\\
+p_2=-\frac{3x_1+2x_2-2x_3-11}{6},\qquad q_2=-\frac{-3u+3x_1-x_2-2x_3-5}{3}.
+\end{gather*}
+
+% ===========================================================================
+\section{Skew edges with a vertex: quartic example}\label{sec:quartic}
+
+\Formula
+This is the case $r_{\lambda_1}r_{\lambda_2}\ne0$ of
+Section~\ref{sec:skewvertex}, where the elimination gives a quartic
+$c_4\tau^4+c_3\tau^3+c_2\tau^2+c_1\tau+c_0=0$ in the position $\tau$ on one
+edge. Root: with $b=\frac{c_3}{c_4}$, $c=\frac{c_2}{c_4}$, $d=\frac{c_1}{c_4}$,
+$e=\frac{c_0}{c_4}$,
+\[
+P=c-\frac{3b^2}8,\qquad Q=d-\frac{bc}2+\frac{b^3}8,\qquad
+R=e-\frac{bd}4+\frac{b^2c}{16}-\frac{3b^4}{256},
+\]
+$m$ the largest real root of
+$m^3+Pm^2+\bigl(\frac{P^2}4-R\bigr)m-\frac{Q^2}8=0$
+(Section~\ref{sec:skewvertex}), and
+\[
+\tau=-\frac b4+\frac12\Bigl(-\operatorname{sgn}(Q)\sqrt{2m}
+ +\sqrt{-2P-2m+\sqrt2\,|Q|/\sqrt m}\Bigr),
+\]
+where the sign is the one that gives the unique root of step~4 in
+Section~\ref{sec:skewvertex}.
+
+\begin{figure}[ht]
+\centering
+% fig07
+\begin{tikzpicture}[line cap=round,line join=round]
+\draw[edge] (2.488,-1.509) -- (1.536,2.966);
+\draw[hidden] (2.488,-1.509) -- (1.768,-0.772);
+\draw[edge] (2.488,-1.509) -- (0.668,-2.163);
+\draw[edge] (2.488,-1.509) -- (-2.887,-1.225);
+\draw[edge] (-2.972,2.454) -- (1.536,2.966);
+\draw[hidden] (-2.972,2.454) -- (1.768,-0.772);
+\draw[edge] (-2.972,2.454) -- (-2.887,-1.225);
+\draw[hidden] (-2.972,2.454) -- (-0.602,0.249);
+\draw[hidden] (1.536,2.966) -- (1.768,-0.772);
+\draw[edge] (1.536,2.966) -- (-2.887,-1.225);
+\draw[hidden] (1.768,-0.772) -- (0.668,-2.163);
+\draw[hidden] (1.768,-0.772) -- (-2.887,-1.225);
+\draw[hidden] (1.768,-0.772) -- (-0.602,0.249);
+\draw[edge] (0.668,-2.163) -- (-2.887,-1.225);
+\draw[hidden] (-2.887,-1.225) -- (-0.602,0.249);
+\draw[active] (2.488,-1.509) -- (-2.887,-1.225);
+\draw[active] (-2.972,2.454) -- (1.536,2.966);
+\fill[vert] (2.488,-1.509) circle (1.4pt);
+\node[vlabel,anchor=149] at (2.488,-1.509) {$V_{1}\,(-3, -1, -1)$};
+\fill[vert] (-2.972,2.454) circle (1.4pt);
+\node[vlabel,anchor=320] at (-2.972,2.454) {$V_{2}\,(3, 2, 1)$};
+\fill[vert] (1.536,2.966) circle (1.4pt);
+\node[vlabel,anchor=243] at (1.536,2.966) {$V_{3}\,(0, -1, 2)$};
+\fill[overt] (1.768,-0.772) circle (2.2pt);
+\node[vlabel,anchor=180] at (1.768,-0.772) {$V_{4}\,(3, -2, -2)$};
+\fill[vert] (0.668,-2.163) circle (1.4pt);
+\node[vlabel,anchor=107] at (0.668,-2.163) {$V_{5}\,(-1, 0, -2)$};
+\fill[vert] (-2.887,-1.225) circle (1.4pt);
+\node[vlabel,anchor=23] at (-2.887,-1.225) {$V_{6}\,(-1, 3, -1)$};
+\fill[vert] (-0.602,0.249) circle (1.4pt);
+\node[vlabel,anchor=338] at (-0.602,0.249) {$V_{7}\,(3, 0, -1)$};
+\end{tikzpicture}
+\caption{Domain of Example~7: the 7-vertex polytope; active skew edges
+$E_{16}$, $E_{23}$ (green) and vertex $V_4$ (orange).}
+\label{fig:7}
+\end{figure}
+
+\Example{fig:7}
+$f=x_1x_2$ on the polytope $V_1=(-3,-1,-1)$, $V_2=(3,2,1)$, $V_3=(0,-1,2)$,
+$V_4=(3,-2,-2)$, $V_5=(-1,0,-2)$, $V_6=(-1,3,-1)$, $V_7=(3,0,-1)$. Cell:
+$E_{16}$ ($\alpha=8$), $E_{23}$ ($\alpha=9$), $V_4$. With $P=V_1$,
+$d_1=d_{16}$, $R=V_2$, $d_2=d_{23}$, $W=V_4$, the relation is
+$r=(1,-\frac13,\frac52,-\frac23,\frac73)$, the conic is the ellipse
+\[
+K:\quad\tfrac83\tau_1^2+40\tau_1+6\tau_2^2+42\tau_2=81,
+\]
+and
+\begin{multline*}
+H_x:\quad(4-4x_1+2x_2-6x_3)\tau_1\tau_2+(32-12x_1+6x_2-8x_3)\tau_1\\
+-(4x_1+3x_2+21x_3+36)\tau_2+x_1-18x_2+24x_3+9=0.
+\end{multline*}
+Both $r_{\lambda_k}\ne0$, so the elimination is a quartic. The position $\tau$
+on $E_{16}$ (the point $V_1+\tau(V_6-V_1)$) is given by the formula above
+(with the sign $-\operatorname{sgn}(Q)$), where $K=2x_1-x_2+3x_3-2$ and
+\begin{align*}
+c_4&=32K^2,\qquad c_3=64K(17x_1-6x_2+33x_3+3),\\
+c_2&=-4(844x_1^2-2124x_1x_2-1488x_1x_3-12288x_1+801x_2^2\\
+   &\qquad-1476x_2x_3+6624x_2-5031x_3^2-18612x_3+6444),\\
+c_1&=-12(986x_1^2+159x_1x_2+5493x_1x_3+5388x_1-576x_2^2\\
+   &\qquad-2529x_2x_3-7839x_2+1521x_3^2-15453x_3-31374),\\
+c_0&=-9(374x_1^2+1686x_1x_2+2802x_1x_3+6732x_1+351x_2^2\\
+   &\qquad+9414x_2x_3+15174x_2+3699x_3^2+25218x_3+30294).
+\end{align*}
+All weights in terms of $\tau$ (the vertex $V_4$ has weight $a$; the edge
+points have weights $p_1$, $p_2$ and weighted positions $q_1$, $q_2$):
+\begin{align*}
+a&=-\frac{4\tau x_1-2\tau x_2+6\tau x_3-14\tau-9x_1+12x_2+9x_3-6}{5\,(2\tau+15)},\\
+p_1&=-\frac{13x_1-9x_2+12x_3-33}{5\,(2\tau+15)},\qquad q_1=\tau\,p_1,\\
+p_2&=\frac{4\tau x_1-2\tau x_2+6\tau x_3-4\tau+4x_1+3x_2+21x_3+36}{5\,(2\tau+15)},\\
+q_2&=-\frac{12\tau x_1-6\tau x_2+8\tau x_3-32\tau-x_1+18x_2-24x_3-9}{5\,(2\tau+15)},
+\end{align*}
+and
+\[
+\fss(x)=-\frac{A_3\tau^3+A_2\tau^2+A_1\tau+A_0}
+{5\,(2\tau+15)\bigl((4x_1-2x_2+6x_3-4)\tau+4x_1+3x_2+21x_3+36\bigr)}
+\]
+with
+\begin{align*}
+A_3&=416x_1^2-496x_1x_2+1008x_1x_3-1472x_1+144x_2^2\\
+   &\qquad-624x_2x_3+816x_2+576x_3^2-1968x_3+1056,\\
+A_2&=-2520x_1^2+3100x_1x_2-3060x_1x_3+15440x_1-1020x_2^2\\
+   &\qquad+1800x_2x_3-9900x_2-720x_3^2+10260x_3-22920,\\
+A_1&=-1088x_1^2-5982x_1x_2-3354x_1x_3-10104x_1+3438x_2^2\\
+   &\qquad-3978x_2x_3+23022x_2-2808x_3^2-5166x_3+33192,\\
+A_0&=327x_1^2-972x_1x_2+2196x_1x_3+2286x_1-4077x_2^2\\
+   &\qquad+297x_2x_3-11448x_2-648x_3^2+864x_3-5913.
+\end{align*}
+
+% ===========================================================================
+\section{Flat cell with edge points}\label{sec:flatedge}
+
+\Formula
+The cell has four active faces, at least one of them an edge, and $\fss$ is a
+plane $\ell(x)=c+s\T x$ on it. The constants $c$ and $s=(s_1,s_2,s_3)$ solve
+one equation per active face:
+\begin{align*}
+\text{vertex }V_k:&\quad c+s\T V_k=f(V_k),\\
+\text{edge }E_{ij}:&\quad 4\alpha_{ij}\bigl(f(V_i)-c-s\T V_i\bigr)=\bigl(s\T d_{ij}-\beta_{ij}\bigr)^2,
+\end{align*}
+and the point used on $E_{ij}$ is at
+$\tau_{ij}=(s\T d_{ij}-\beta_{ij})/(2\alpha_{ij})$. Of the solutions, take
+the one with every $\tau_{ij}$ in $(0,1)$ and with $\ell\le f$ at all vertices
+and on all convex edges. Then
+\[
+\fss(x)=c+s\T x
+\]
+on the cell, which is the tetrahedron spanned by the four contact points. With
+$e$ edges among the active faces, $c$ and $s$ are constants of algebraic
+degree at most $2^e$: one square root for one edge, nested square roots for
+two.
+
+\begin{figure}[ht]
+\centering
+% fig08
+\begin{tikzpicture}[line cap=round,line join=round]
+\draw[hidden] (-1.713,-0.430) -- (2.417,-2.333);
+\draw[edge] (-1.713,-0.430) -- (-2.465,2.094);
+\draw[edge] (-1.713,-0.430) -- (-0.586,-2.050);
+\draw[hidden] (-1.713,-0.430) -- (-1.056,-0.185);
+\draw[edge] (-0.024,3.127) -- (-2.465,2.094);
+\draw[edge] (-0.024,3.127) -- (2.417,0.914);
+\draw[edge] (-0.024,3.127) -- (-0.586,-2.050);
+\draw[hidden] (-0.024,3.127) -- (1.009,-1.137);
+\draw[edge] (2.417,-2.333) -- (2.417,0.914);
+\draw[edge] (2.417,-2.333) -- (-0.586,-2.050);
+\draw[hidden] (2.417,-2.333) -- (1.009,-1.137);
+\draw[edge] (-2.465,2.094) -- (-0.586,-2.050);
+\draw[hidden] (-2.465,2.094) -- (1.009,-1.137);
+\draw[hidden] (-2.465,2.094) -- (-1.056,-0.185);
+\draw[edge] (2.417,0.914) -- (-0.586,-2.050);
+\draw[hidden] (2.417,0.914) -- (1.009,-1.137);
+\draw[hidden] (1.009,-1.137) -- (-1.056,-0.185);
+\draw[active] (-1.713,-0.430) -- (-2.465,2.094);
+\fill[vert] (-1.713,-0.430) circle (1.4pt);
+\node[vlabel,anchor=20] at (-1.713,-0.430) {$V_{1}\,(-2, 0, -1)$};
+\fill[vert] (-0.024,3.127) circle (1.4pt);
+\node[vlabel,anchor=270] at (-0.024,3.127) {$V_{2}\,(0, 1, 2)$};
+\fill[overt] (2.417,-2.333) circle (2.2pt);
+\node[vlabel,anchor=136] at (2.417,-2.333) {$V_{3}\,(2, 0, -3)$};
+\fill[vert] (-2.465,2.094) circle (1.4pt);
+\node[vlabel,anchor=320] at (-2.465,2.094) {$V_{4}\,(-2, 2, 1)$};
+\fill[vert] (2.417,0.914) circle (1.4pt);
+\node[vlabel,anchor=201] at (2.417,0.914) {$V_{5}\,(2, 0, 0)$};
+\fill[vert] (-0.586,-2.050) circle (1.4pt);
+\node[vlabel,anchor=74] at (-0.586,-2.050) {$V_{6}\,(-2, -3, -2)$};
+\fill[overt] (1.009,-1.137) circle (2.2pt);
+\node[vlabel,anchor=132] at (1.009,-1.137) {$V_{7}\,(1, 1, -2)$};
+\fill[overt] (-1.056,-0.185) circle (2.2pt);
+\node[vlabel,anchor=210] at (-1.056,-0.185) {$V_{8}\,(-1, 1, -1)$};
+\fill[cpoint] (-2.327,1.631) circle (2.2pt);
+\node[vlabel,anchor=0] at (-2.327,1.631) {contact point, $\tau=\sqrt6/3$};
+\end{tikzpicture}
+\caption{Domain of Example~8: an 8-vertex polytope; active edge $E_{14}$
+(green), vertices $V_3$, $V_7$, $V_8$ (orange), and the contact point on
+$E_{14}$.}
+\label{fig:8}
+\end{figure}
+
+\Example{fig:8}
+$f=4x_1x_3+2x_2x_3-\frac12x_2^2$ (one positive eigenvalue) on the polytope
+$V_1=(-2,0,-1)$, $V_2=(0,1,2)$, $V_3=(2,0,-3)$, $V_4=(-2,2,1)$,
+$V_5=(2,0,0)$, $V_6=(-2,-3,-2)$, $V_7=(1,1,-2)$, $V_8=(-1,1,-1)$. Cell:
+$E_{14}$, $V_3$, $V_7$, $V_8$. Here $f(V_3)=-24$, $f(V_7)=-\frac{25}2$,
+$f(V_8)=\frac32$, and
+\[
+d_{14}=V_4-V_1=(0,2,2),\qquad
+f(V_1+\tau d_{14})=6\tau^2-20\tau+8\quad(\alpha_{14}=6,\ \beta_{14}=-20,\ f(V_1)=8).
+\]
+The equations are
+\begin{gather*}
+c+2s_1-3s_3=-24,\qquad c+s_1+s_2-2s_3=-\tfrac{25}2,\qquad c-s_1+s_2-s_3=\tfrac32,\\
+24\,(8-c+2s_1+s_3)=(2s_2+2s_3+20)^2.
+\end{gather*}
+Of the two solutions, only one has $\tau_{14}=\frac{\sqrt6}3\in(0,1)$ (the
+other has $\tau_{14}=-\frac{\sqrt6}3$):
+\[
+c=-68+8\sqrt6,\qquad
+s=\Bigl(-\tfrac{43}2+2\sqrt6,\ \ 19-2\sqrt6,\ \ -29+4\sqrt6\Bigr),
+\]
+with contact point
+$V_1+\frac{\sqrt6}3d_{14}=\bigl(-2,\ \frac{2\sqrt6}3,\ -1+\frac{2\sqrt6}3\bigr)$.
+Hence
+\[
+\fss(x)=(-68+8\sqrt6)+\bigl(-\tfrac{43}2+2\sqrt6\bigr)x_1+\bigl(19-2\sqrt6\bigr)x_2
++\bigl(-29+4\sqrt6\bigr)x_3
+\]
+on the tetrahedron spanned by $V_3$, $V_7$, $V_8$ and the contact point
+(volume $0.272$).
+
+% ===========================================================================
+\section{Adjacent edges with a vertex}\label{sec:adjacent}
+
+\Formula
+The cell uses two convex edges with directions $d_1$, $d_2$ from a common
+vertex $V$, and a further vertex $W$. Along the edges,
+$f(V+\tau d_k)=f(V)+\beta_k\tau+\alpha_k\tau^2$. The weight $\mu$ of $W$ and
+the weighted positions $w_1$, $w_2$ on the edges are fixed by $x$: with
+$M=\bmat{W-V\ \ d_1\ \ d_2}$,
+\[
+(\mu,w_1,w_2)\T=M\inv(x-V).
+\]
+The remaining weight $1-\mu$ is shared by the edges as
+$\lambda_k=(1-\mu)\sqrt{\alpha_k}\,w_k/(\sqrt{\alpha_1}\,w_1+\sqrt{\alpha_2}\,w_2)$,
+at positions $\tau_k=w_k/\lambda_k$, and
+\[
+\fss(x)=(1-\mu)\,f(V)+\mu\,f(W)+\beta_1w_1+\beta_2w_2
++\frac{\bigl(\sqrt{\alpha_1}\,w_1+\sqrt{\alpha_2}\,w_2\bigr)^2}{1-\mu}.
+\]
+
+\begin{figure}[ht]
+\centering
+% fig09
+\begin{tikzpicture}[line cap=round,line join=round]
+\draw[hidden] (2.480,-0.790) -- (-2.200,0.464);
+\draw[edge] (2.480,-0.790) -- (-0.419,-2.159);
+\draw[edge] (2.480,-0.790) -- (0.140,2.486);
+\draw[edge] (-2.200,0.464) -- (-0.419,-2.159);
+\draw[edge] (-2.200,0.464) -- (0.140,2.486);
+\draw[edge] (-0.419,-2.159) -- (0.140,2.486);
+\draw[active] (2.480,-0.790) -- (-2.200,0.464);
+\draw[active] (-2.200,0.464) -- (0.140,2.486);
+\fill[vert] (2.480,-0.790) circle (1.4pt);
+\node[vlabel,anchor=162] at (2.480,-0.790) {$V_{1}\,(-1, 0, 0)$};
+\fill[vert] (-2.200,0.464) circle (1.4pt);
+\node[vlabel,anchor=348] at (-2.200,0.464) {$V_{2}\,(3, 2, 1)$};
+\fill[overt] (-0.419,-2.159) circle (2.2pt);
+\node[vlabel,anchor=79] at (-0.419,-2.159) {$V_{3}\,(0, 3, -1)$};
+\fill[vert] (0.140,2.486) circle (1.4pt);
+\node[vlabel,anchor=267] at (0.140,2.486) {$V_{4}\,(1, 1, 3)$};
+\end{tikzpicture}
+\caption{Domain of Example~9: tetrahedron C; active edges $E_{12}$, $E_{24}$
+(green) through $V_2$, and vertex $V_3$ (orange).}
+\label{fig:9}
+\end{figure}
+
+\Example{fig:9}
+$f=x_1x_2$ on tetrahedron C: $V_1=(-1,0,0)$, $V_2=(3,2,1)$, $V_3=(0,3,-1)$,
+$V_4=(1,1,3)$. Cell: edges $E_{12}$, $E_{24}$ through $V=V_2$, and $W=V_3$.
+Here $f(V_2)=6$, $f(V_3)=0$, and
+\begin{align*}
+d_1&=V_1-V_2=(-4,-2,-1),&f(V_2+\tau d_1)&=8\tau^2-14\tau+6\quad(\alpha_1=8,\ \beta_1=-14),\\
+d_2&=V_4-V_2=(-2,-1,2),&f(V_2+\tau d_2)&=2\tau^2-7\tau+6\quad(\alpha_2=2,\ \beta_2=-7).
+\end{align*}
+With $W-V=(-3,1,-2)$,
+\[
+M=\begin{pmatrix}-3&-4&-2\\1&-2&-1\\-2&-1&2\end{pmatrix},
+\qquad
+M\inv=\frac15\begin{pmatrix}-1&2&0\\0&-2&-1\\-1&1&2\end{pmatrix},
+\]
+so that
+\[
+\mu=\tfrac15(2x_2-x_1-1),\qquad w_1=\tfrac15(5-2x_2-x_3),\qquad
+w_2=\tfrac15(x_2+2x_3-x_1-1).
+\]
+Since $\sqrt8\,w_1+\sqrt2\,w_2=\sqrt2\,(2w_1+w_2)$, the formula has no
+radicals:
+\[
+\fss(x)=6(1-\mu)-14w_1-7w_2+\frac{2(2w_1+w_2)^2}{1-\mu}
+=\frac{x_1\,(3x_1-x_2+3)}{x_1-2x_2+6}.
+\]
+
+% ===========================================================================
+\section{Path of three edges}\label{sec:path}
+
+\Formula
+The cell uses three convex edges forming a path $A\to B\to C\to D$ (edges
+$AB$, $BC$, $CD$), with $\rho_1=\sqrt{\alpha_{AB}}$,
+$\rho_2=\sqrt{\alpha_{BC}}$, $\rho_3=\sqrt{\alpha_{CD}}$. The barycentric
+coordinates of $x$ with respect to $A,B,C,D$ are, with
+$M=\bmat{\widehat A\ \widehat B\ \widehat C\ \widehat D}$,
+\[
+(b_A,b_B,b_C,b_D)\T=M\inv(1,x_1,x_2,x_3)\T,
+\]
+and
+\[
+\fss(x)=\sum_{v\in\{A,B,C,D\}}b_v\,f(v)
+-\Bigl[b_A(\rho_1-\rho_2)^2+b_B\,\rho_2^2+b_D\,\rho_3^2\Bigr]
++\Bigl[b_A(\rho_1-\rho_2)-b_B\,\rho_2-b_D\,\rho_3\Bigr]^2,
+\]
+a quadratic polynomial in $x$. The points used on the edges are at positions
+\[
+\tau_1=1-b_A-\tfrac{\rho_2}{\rho_1}(b_C+b_D)+\tfrac{\rho_3}{\rho_1}b_D,\qquad
+\rho_2\tau_2=\rho_1(1-\tau_1),\qquad
+\rho_3\tau_3=\rho_2(1-\tau_2),
+\]
+with weights $\lambda_1=b_A/(1-\tau_1)$, $\lambda_3=b_D/\tau_3$,
+$\lambda_2=1-\lambda_1-\lambda_3$.
+
+\begin{figure}[ht]
+\centering
+% fig10
+\begin{tikzpicture}[line cap=round,line join=round]
+\draw[hidden] (2.480,-0.790) -- (-2.200,0.464);
+\draw[edge] (2.480,-0.790) -- (-0.419,-2.159);
+\draw[edge] (2.480,-0.790) -- (0.140,2.486);
+\draw[edge] (-2.200,0.464) -- (-0.419,-2.159);
+\draw[edge] (-2.200,0.464) -- (0.140,2.486);
+\draw[edge] (-0.419,-2.159) -- (0.140,2.486);
+\draw[active] (2.480,-0.790) -- (-2.200,0.464);
+\draw[active] (2.480,-0.790) -- (0.140,2.486);
+\draw[active] (-2.200,0.464) -- (-0.419,-2.159);
+\fill[vert] (2.480,-0.790) circle (1.4pt);
+\node[vlabel,anchor=162] at (2.480,-0.790) {$V_{1}\,(-1, 0, 0)$};
+\fill[vert] (-2.200,0.464) circle (1.4pt);
+\node[vlabel,anchor=348] at (-2.200,0.464) {$V_{2}\,(3, 2, 1)$};
+\fill[vert] (-0.419,-2.159) circle (1.4pt);
+\node[vlabel,anchor=79] at (-0.419,-2.159) {$V_{3}\,(0, 3, -1)$};
+\fill[vert] (0.140,2.486) circle (1.4pt);
+\node[vlabel,anchor=267] at (0.140,2.486) {$V_{4}\,(1, 1, 3)$};
+\end{tikzpicture}
+\caption{Domain of Example~10: tetrahedron C; active edges $E_{14}$, $E_{12}$,
+$E_{23}$ (green), forming the path $V_4\to V_1\to V_2\to V_3$.}
+\label{fig:10}
+\end{figure}
+
+\Example{fig:10}
+$f=x_1x_2+x_2x_3+x_1x_3$ on tetrahedron C. Path $A=V_4=(1,1,3)$,
+$B=V_1=(-1,0,0)$, $C=V_2=(3,2,1)$, $D=V_3=(0,3,-1)$, with $f(A)=7$,
+$f(B)=0$, $f(C)=11$, $f(D)=-3$, and
+\[
+d_{AB}=(-2,-1,-3),\ \alpha=11;\qquad
+d_{BC}=(4,2,1),\ \alpha=14;\qquad
+d_{CD}=(-3,1,-2),\ \alpha=1,
+\]
+so $\rho_1=\sqrt{11}$, $\rho_2=\sqrt{14}$, $\rho_3=1$. Here
+\[
+M=\begin{pmatrix}1&1&1&1\\1&-1&3&0\\1&0&2&3\\3&0&1&-1\end{pmatrix},
+\qquad
+M\inv=\frac15\begin{pmatrix}-1&-1&1&2\\5&0&-2&-1\\2&2&-1&-1\\-1&-1&2&0\end{pmatrix},
+\]
+\begin{gather*}
+b_A=\tfrac15(2x_3+x_2-x_1-1),\qquad b_B=\tfrac15(5-2x_2-x_3),\\
+b_C=\tfrac15(2x_1-x_2-x_3+2),\qquad b_D=\tfrac15(2x_2-x_1-1),
+\end{gather*}
+and
+\[
+\fss(x)=7b_A+11b_C-3b_D
+-\Bigl[b_A(\sqrt{11}-\sqrt{14})^2+14\,b_B+b_D\Bigr]
++\Bigl[b_A(\sqrt{11}-\sqrt{14})-\sqrt{14}\,b_B-b_D\Bigr]^2.
+\]
+For instance, at $x=(1.41,1.67,0.89)$,
+\[
+\fss(x)=\tfrac1{250000}\bigl(168279+33666\sqrt{14}-19344\sqrt{11}+66352\sqrt{154}\bigr)\approx4.21398.
+\]
+
+% ===========================================================================
+\section{Extensions}\label{sec:ext}
+
+\subsection{Concave envelopes for one negative eigenvalue}\label{sec:concave}
+
+\Formula
+If $Q$ has exactly one negative eigenvalue, then $-f$ has exactly one positive
+eigenvalue, and the concave envelope of $f$ is
+\[
+\cav f=-(-f)^{**},
+\]
+where $(-f)^{**}$ is given cell by cell by Sections 1--10 applied to $-f$.
+
+\paragraphhead{Example} (Figure~\ref{fig:4}, same domain).
+$f=x_1^2+x_2^2-x_3^2$ on tetrahedron A, so $-f=-x_1^2-x_2^2+x_3^2$, with
+convex edges $E_{14}$, $E_{24}$, $E_{34}$ and values $-f(V_1)=0$,
+$-f(V_2)=-10$, $-f(V_3)=-9$, $-f(V_4)=1$. The concave envelope of $f$ has
+three cells:
+
+\emph{Cell $E_{24}$, $V_1$, $V_3$} (Section~\ref{sec:edge}; along $E_{24}$
+from $V_2$, $\alpha=7$, $\beta=4$):
+\[
+\cav f(x)=\frac{77x_1^2+54x_1x_2-28x_1x_3-55x_2^2+132x_2x_3-112x_3^2}{16\,(2x_1-x_2+x_3)}.
+\]
+
+\emph{Cell $E_{41}$, $E_{42}$, $E_{43}$} (Section~\ref{sec:star}, star at
+$V_4$; $\alpha=1,7,2$; $\beta=-2,-18,-12$): with
+\[
+w_1=\tfrac14(4-x_1-x_2),\qquad w_2=\tfrac1{20}(7x_1-x_2-4x_3),\qquad
+w_3=\tfrac1{20}(9x_2-3x_1-4x_3),
+\]
+\[
+\cav f(x)=-\Bigl(1-2w_1-18w_2-12w_3+\bigl(w_1+\sqrt7\,w_2+\sqrt2\,w_3\bigr)^2\Bigr).
+\]
+
+\emph{Cell $E_{42}$, $E_{43}$, $V_1$} (Section~\ref{sec:adjacent}; adjacent
+edges at $V_4$, with $\mu=w_1$ and the same $w_2$, $w_3$):
+\[
+\cav f(x)=-\Bigl(1-\mu-18w_2-12w_3+\frac{\bigl(\sqrt7\,w_2+\sqrt2\,w_3\bigr)^2}{1-\mu}\Bigr).
+\]
+
+\subsection{Quadratic over linear}\label{sec:qol}
+
+\Formula
+Let $T(x)=(Ax+b)/(g\T x+h)$ with $g\T x+h>0$ on $\Omega$, and let
+\[
+f'(x')=\frac{c\,f(x)+k\T x+m}{g\T x+h},\qquad x'=T(x),\quad c>0,
+\]
+on the polytope $T(\Omega)$. Then
+\[
+f'^{**}(x')=\frac{c\,\fss(x)+k\T x+m}{g\T x+h},\qquad x=T\inv(x'),
+\]
+cell by cell, with the cells of $f'^{**}$ the images under $T$ of the cells of
+$\fss$.
+
+\paragraphhead{Example.}
+$f=x_1x_2$ on tetrahedron A and $T(x)=x/(g\T x+1)$ with
+$g=(\frac1{10},\frac1{20},\frac2{25})$. Then
+\[
+f'(x')=\frac{x_1'x_2'}{1-g\T x'}
+\]
+on the tetrahedron with vertices $T(V_1)=(0,0,0)$,
+$T(V_2)=(\frac{20}9,\frac{20}{27},0)$,
+$T(V_3)=(\frac{100}{133},\frac{300}{133},\frac{100}{133})$,
+$T(V_4)=(\frac{100}{77},\frac{100}{77},\frac{150}{77})$. On the image of cell
+A1 (Section~\ref{sec:star}), with
+$L(x)=\frac{\sqrt3}5(x_1+2x_2-2x_3)+\frac1{10}(x_1-3x_2+8x_3)$,
+\[
+f'^{**}(x')=\frac{L(x')^2}{1-g\T x'}.
+\]
+
+% ===========================================================================
+\section{Two positive eigenvalues: strictly convex faces}\label{sec:faces}
+
+When $Q$ has two positive eigenvalues, a $2$-face $F$ of $\Omega$ can be
+strictly convex ($Q$ positive definite on its plane). Cells using only
+vertices and edges are those of Sections 1--10; the cells involving a strictly
+convex face $F$ are of three kinds. Below, $F$ lies in the plane
+$\{y:n\T y=n\T P\}$ through a point $P$ of $F$.
+
+\subsection{Face with a vertex}
+
+\Formula
+The segment from $V$ through $x$ meets the plane of $F$ at $y$:
+\[
+a=\frac{n\T(x-P)}{n\T(V-P)},\qquad y=\frac{x-aV}{1-a},\qquad
+\fss(x)=a\,f(V)+(1-a)\,f(y),
+\]
+a quadratic over a linear function.
+
+\begin{figure}[ht]
+\centering
+% fig11
+\begin{tikzpicture}[line cap=round,line join=round]
+\fill[facefill] (0.000,-1.829) -- (2.340,0.008) -- (-2.340,0.008) -- cycle;
+\draw[edge] (0.000,-1.829) -- (2.340,0.008);
+\draw[edge] (0.000,-1.829) -- (-2.340,0.008);
+\draw[edge] (0.000,-1.829) -- (-0.000,1.814);
+\draw[hidden] (2.340,0.008) -- (-2.340,0.008);
+\draw[edge] (2.340,0.008) -- (-0.000,1.814);
+\draw[edge] (-2.340,0.008) -- (-0.000,1.814);
+\fill[vert] (0.000,-1.829) circle (1.4pt);
+\node[vlabel,anchor=90] at (0.000,-1.829) {$V_{1}\,(0, 0, 0)$};
+\fill[vert] (2.340,0.008) circle (1.4pt);
+\node[vlabel,anchor=180] at (2.340,0.008) {$V_{2}\,(3, 0, 1)$};
+\fill[vert] (-2.340,0.008) circle (1.4pt);
+\node[vlabel,anchor=360] at (-2.340,0.008) {$V_{3}\,(0, 3, 1)$};
+\fill[overt] (-0.000,1.814) circle (2.2pt);
+\node[vlabel,anchor=270] at (-0.000,1.814) {$V_{4}\,(1, 1, 3)$};
+\end{tikzpicture}
+\caption{Domain of Example~12.1: tetrahedron F; strictly convex face $F_{123}$
+(shaded) and vertex $V_4$ (orange).}
+\label{fig:11}
+\end{figure}
+
+\Example{fig:11}
+$f=x_1^2+x_2^2-x_3^2$ on tetrahedron F: $V_1=(0,0,0)$, $V_2=(3,0,1)$,
+$V_3=(0,3,1)$, $V_4=(1,1,3)$. The face $F_{123}$ is strictly convex. On the
+cell $F_{123}$, $V_4$:
+\[
+\fss(x)=\frac{9x_1^2+4x_1x_2-12x_1x_3+7x_1+9x_2^2-12x_2x_3+7x_2+11x_3^2-21x_3}{x_1+x_2-3x_3+7}.
+\]
+
+\subsection{Face with an edge}
+
+\Formula
+The cell uses $F$ (weight $\lambda$) and an edge $R+\tau d$ (weight
+$1-\lambda$), with $f(R+\tau d)=f(R)+\beta\tau+\alpha\tau^2$. For
+$\lambda\in(0,1)$ put
+\begin{gather*}
+W(\lambda)=\frac{n\T x-\lambda\,n\T P-(1-\lambda)\,n\T R}{n\T d},\qquad
+y(\lambda)=\frac{x-(1-\lambda)R-W(\lambda)\,d}{\lambda},\\
+J(\lambda)=\lambda f\bigl(y(\lambda)\bigr)+(1-\lambda)f(R)+\beta\,W(\lambda)+\alpha\frac{W(\lambda)^2}{1-\lambda}.
+\end{gather*}
+The optimal $\bar\lambda$ is the root in $(0,1)$ of the numerator of
+$J'(\lambda)$, which in every case computed is a quadratic in $\lambda$, and
+$\fss(x)=J(\bar\lambda)$: one square root.
+
+\begin{figure}[ht]
+\centering
+% fig12
+\begin{tikzpicture}[line cap=round,line join=round]
+\fill[facefill] (-2.652,-1.225) -- (2.028,-2.073) -- (0.625,-0.013) -- cycle;
+\fill[facefill] (-1.560,1.019) -- (0.625,-0.013) -- (1.560,2.293) -- cycle;
+\draw[edge] (-2.652,-1.225) -- (2.028,-2.073);
+\draw[hidden] (-2.652,-1.225) -- (0.625,-0.013);
+\draw[edge] (-2.652,-1.225) -- (-1.560,1.019);
+\draw[edge] (-2.652,-1.225) -- (1.560,2.293);
+\draw[hidden] (2.028,-2.073) -- (0.625,-0.013);
+\draw[edge] (2.028,-2.073) -- (1.560,2.293);
+\draw[hidden] (0.625,-0.013) -- (-1.560,1.019);
+\draw[hidden] (0.625,-0.013) -- (1.560,2.293);
+\draw[edge] (-1.560,1.019) -- (1.560,2.293);
+\draw[active] (-1.560,1.019) -- (1.560,2.293);
+\fill[vert] (-2.652,-1.225) circle (1.4pt);
+\node[vlabel,anchor=25] at (-2.652,-1.225) {$V_{1}\,(-1, -1, 0)$};
+\fill[vert] (2.028,-2.073) circle (1.4pt);
+\node[vlabel,anchor=134] at (2.028,-2.073) {$V_{2}\,(2, -1, 0)$};
+\fill[vert] (0.625,-0.013) circle (1.4pt);
+\node[vlabel,anchor=179] at (0.625,-0.013) {$V_{3}\,(-1, 2, 0)$};
+\fill[vert] (-1.560,1.019) circle (1.4pt);
+\node[vlabel,anchor=327] at (-1.560,1.019) {$V_{4}\,(-1, 0, 1)$};
+\fill[vert] (1.560,2.293) circle (1.4pt);
+\node[vlabel,anchor=236] at (1.560,2.293) {$V_{5}\,(1, 0, 2)$};
+\end{tikzpicture}
+\caption{Domain of Examples~12.2 and 12.3: the polytope of Paper~1,
+Proposition~5; strictly convex faces $F_{123}$ and $F_{345}$ (shaded) and the
+edge $E_{45}$ (green).}
+\label{fig:12}
+\end{figure}
+
+\Example{fig:12}
+$f=x_1^2+x_2^2-x_3^2$ on $V_1=(-1,-1,0)$, $V_2=(2,-1,0)$, $V_3=(-1,2,0)$,
+$V_4=(-1,0,1)$, $V_5=(1,0,2)$, the polytope of Paper~1, Proposition~5. Cell:
+$F_{123}$ (plane $x_3=0$) and $E_{45}$ ($d=(2,0,1)$, $f=3\tau^2-6\tau$). With
+\[
+S=(x_1-2x_3+3)^2+x_2^2,
+\]
+the quadratic is $(S-3x_3^2)\lambda^2-2S\lambda+S=0$, so
+$\bar\lambda=\sqrt S/(\sqrt S+\sqrt3\,x_3)$, and
+\[
+\fss(x)=\Bigl(\sqrt{(x_1-2x_3+3)^2+x_2^2}+\sqrt3\,x_3\Bigr)^2-6x_1-9.
+\]
+At $x=(0,0,\frac35)$ this is $\frac1{25}(-117+54\sqrt3)$, the value of
+Proposition~5.
+
+\subsection{Two faces}
+
+\Formula
+The cell uses two strictly convex faces $F_k=\{P_k+D_kt\}$ with weights
+$\lambda$ and $1-\lambda$; write
+$f(P_k+D_kt)=f(P_k)+g_k\T t+\frac12t\T A_kt$. For fixed $\lambda$, the
+weighted positions $W_1$, $W_2$ minimize
+\[
+g_1\T W_1+\frac{W_1\T A_1W_1}{2\lambda}+g_2\T W_2+\frac{W_2\T A_2W_2}{2(1-\lambda)}
+\quad\text{subject to}\quad
+\lambda P_1+D_1W_1+(1-\lambda)P_2+D_2W_2=x,
+\]
+a linear system. The optimal $\bar\lambda$ is the root in $(0,1)$ of the
+numerator of the derivative of the resulting value in $\lambda$, again a
+quadratic in every case computed.
+
+\Example{fig:12}
+Same polytope; cell $F_{123}$, $F_{345}$. With $T=x_1-x_2-2x_3+3$ the
+quadratic is $(T^2-2x_3^2)\lambda^2-2T^2\lambda+T^2=0$. Its discriminant
+$8x_3^2T^2$ is a square, so $\bar\lambda=T/(T+\sqrt2\,x_3)$ and the cell
+formula is rational in $x$:
+\[
+\fss(x)=\frac{N(x)}{x_1-x_2-(2-\sqrt2)\,x_3+3},
+\]
+\begin{multline*}
+N(x)=x_1^3-x_1^2x_2+x_1x_2^2-x_2^3+3(x_1^2+x_2^2)+(2\sqrt2-4)(x_1^2+x_2^2)x_3+(4-2\sqrt2)x_1x_2x_3\\
++(9-6\sqrt2)x_1x_3^2+(6\sqrt2-9)x_2x_3^2+(6\sqrt2-12)(x_1-x_2)x_3\\
++(7\sqrt2-10)x_3^3+(27-18\sqrt2)x_3^2+(9\sqrt2-18)x_3.
+\end{multline*}
+
+% ===========================================================================
+\section{Enumeration in dimension 3}\label{sec:enum}
+
+\paragraphhead{Cell types.}
+Let $\Omega\subset\R^3$ have $n$ vertices and $e$ convex edges
+($e\le3n-6$). If $m$ faces are active on a cell, they tie on a dual stratum of
+dimension $4-m$; a vertex's contact point is fixed, an edge's moves with one
+degree of freedom and a strictly convex $2$-face's with two. A
+$3$-dimensional cell therefore needs
+\[
+(m-1)+\min\bigl(4-m,\ \#\text{edges}+2\,\#\text{faces}\bigr)\ge3,
+\]
+and the active faces must span $\R^3$. Within each count, the configurations
+are classified by how the edges meet. The resulting list, for one positive
+eigenvalue, is given in Table~\ref{tab:families}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Families of cells for one positive eigenvalue.}
+\label{tab:families}
+\begin{tabular}{@{}llcll@{}}
+\toprule
+family & geometry & free & kind & status\\
+\midrule
+E+E & skew & 0 & rational & Section~\ref{sec:skew}\\
+E+V+V & & 0 & rational & Section~\ref{sec:edge}\\
+E+E+V & adjacent & 1 & rational & Section~\ref{sec:adjacent}\\
+E+E+V & parallel & 1 & rational & Section~\ref{sec:parallel}\\
+E+E+V & coplanar, lines meet & 1 & rational (tested) & formula to write\\
+E+E+V & skew & 1 & cubic or quartic & Sections~\ref{sec:skewvertex}--\ref{sec:quartic}\\
+E+E+E & star & 2 & rational & Section~\ref{sec:star}\\
+E+E+E & path & 2 & rational & Section~\ref{sec:path}\\
+E+E+E & V + disjoint edge (or parallel to an arm) & 2 & predicted & untested\\
+E+E+E & three disjoint (some parallel) & 2 & predicted & untested\\
+4 faces & any (flat) & -- & affine & Sections~\ref{sec:flat}, \ref{sec:flatedge}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two edges alone that are adjacent, parallel or coplanar, a triangle of edges,
+a path with parallel end edges and a V with a disjoint edge in its plane do not
+span $\R^3$ and give no $3$-dimensional cell. With two positive eigenvalues,
+the families with a strictly convex face are F+V, F+E and F+F
+(Section~\ref{sec:faces}), F+V+V (one square root, tested) and F+E+V, F+E+E,
+F+F+V, F+F+E, F+F+F (allowed by the count, not observed).
+
+\paragraphhead{Number of cells.}
+There is no formula in $n$ alone: which edges are convex, and how the cells
+subdivide $\Omega$, depend on the geometry and on the values of $f$. With no
+convex edges the cells form a triangulation of the vertices, with between
+$n-3$ and order $n^2$ tetrahedra. In general each cell is fixed by its family
+of at most $4$ active faces, so there are $O\bigl((n+e)^4\bigr)=O(n^4)$
+cells; the exact cells are computed from the upper envelope of the conjugate
+pieces (one affine piece per vertex, one quadratic per convex edge).
+
+\paragraphhead{Tetrahedra ($n=4$).}
+The convex edges form a graph on the $4$ vertices; up to symmetry there are
+$11$ such graphs, distinguished by their degree sequences. All $11$ occur for
+quadratics with one positive eigenvalue. The cell types found for each, over
+$260$ random instances (random $Q$ and vertices, a third of them stretched
+along the positive eigenvector), are listed in Table~\ref{tab:tetra}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Cell types found on tetrahedra, by graph of convex edges.}
+\label{tab:tetra}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+convex edges & number & instances & cell types found (catalog section)\\
+\midrule
+none & 0 & 54 & 1 (flat)\\
+one edge & 1 & 43 & 2 (edge + 2 vertices)\\
+two adjacent & 2 & 40 & 2, 9\\
+two disjoint & 2 & 6 & 3 (two skew edges)\\
+triangle & 3 & 6 & 2, 9\\
+star & 3 & 14 & 2, 4, 9\\
+path & 3 & 16 & 3, 9, 10\\
+4-cycle & 4 & 12 & 3, 9, 10\\
+triangle + pendant & 4 & 30 & 2, 3, 4, 9, 10\\
+all but one & 5 & 31 & 3, 4, 9, 10\\
+all six & 6 & 8 & 3, 4, 9, 10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every cell type found is one of Sections 1--4, 9 and 10, all rational in $x$.
+No flat cell with an interior edge point (Section~\ref{sec:flatedge})
+occurred: the two instances flagged by the sampling were confirmed degenerate
+by solving the tie equations exactly, and skew edges with a vertex cannot
+occur, since two skew edges of a tetrahedron use all four vertices. The table
+records the types found, not a proof that no others occur.
+
+% ===========================================================================
+\section*{Check against linear programming}
+\addcontentsline{toc}{section}{Check against linear programming}
+
+Each formula was compared with $\fss$ computed by linear programming. The
+LP minimizes $\sum_i\lambda_if(p_i)$ subject to $\sum_i\lambda_i(1,p_i)=(1,x)$,
+$\lambda\ge0$, over points $p_i$ of $\Omega$, and is solved by column
+generation: the vertices are the initial columns, and after each solve the dual
+gives an affine minorant $\ell$; on every edge and every $2$-face the point
+minimizing $f-\ell$ is added as a new column whenever $f-\ell<-10^{-10}$
+there. At convergence the dual certifies $\ell\le f+10^{-10}$ on $\Omega$, so
+the LP value equals $\fss(x)$ to within $10^{-10}$; no sampling error is
+involved. The test points were drawn uniformly in $\Omega$ and near points
+already found, and a point counts for a cell only if the faces carrying LP
+weight are exactly the active faces of that cell. For Section~\ref{sec:concave}
+the LP is applied to $-f$, and for Section~\ref{sec:qol} the separation on
+edges and faces of $T(\Omega)$ is done numerically. All differences are at the
+level of the LP tolerance (Table~\ref{tab:lp}).
+
+\begin{table}[ht]
+\centering\small
+\caption{Maximum deviation of each cell formula from the LP envelope.}
+\label{tab:lp}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+cell type & example & points & $\max|\fss-\mathrm{LP}|$\\
+\midrule
+1. Flat & tetrahedron E, $x_1x_2+x_2x_3+x_1x_3$ & 40 & $4.4\cdot10^{-16}$\\
+2. Edge with vertices & tetrahedron A, $x_1x_2$ & 40 & $4.6\cdot10^{-11}$\\
+3. Two skew edges & tetrahedron C, $x_1x_2$ & 40 & $8.4\cdot10^{-11}$\\
+4. Star & tetrahedron A, $x_1x_2$ & 40 & $8.8\cdot10^{-11}$\\
+5. Parallel edges, $V_5$ / $V_6$ & octahedron, $x_1x_2$ & 40 / 40 & $4.7\cdot10^{-11}$ / $7.6\cdot10^{-11}$\\
+6. Skew edges, cubic & octahedron, $x_1x_2+x_2x_3+x_1x_3$ & 40 & $8.2\cdot10^{-11}$\\
+7. Skew edges, quartic & 7-vertex polytope, $x_1x_2$ & 40 & $5.9\cdot10^{-11}$\\
+8. Flat with edge point & 8-vertex polytope (Section~\ref{sec:flatedge}) & 40 & $1.8\cdot10^{-11}$\\
+9. Adjacent edges with a vertex & tetrahedron C, $x_1x_2$ & 40 & $6.2\cdot10^{-11}$\\
+10. Path of three edges & tetrahedron C, $x_1x_2+x_2x_3+x_1x_3$ & 40 & $9.0\cdot10^{-11}$\\
+11.1 Concave (3 cells) & tetrahedron A, $x_1^2+x_2^2-x_3^2$ & 120 & $8.2\cdot10^{-11}$\\
+11.2 Quadratic / linear & image of tetrahedron A & 40 & $8.1\cdot10^{-11}$\\
+12.1 Face with a vertex & tetrahedron F, $x_1^2+x_2^2-x_3^2$ & 40 & $6.7\cdot10^{-11}$\\
+12.2 Face with an edge & Prop.~5 polytope & 40 & $7.8\cdot10^{-11}$\\
+12.3 Two faces & Prop.~5 polytope & 40 & $9.0\cdot10^{-11}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

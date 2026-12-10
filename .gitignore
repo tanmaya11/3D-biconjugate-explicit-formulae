@@ -1,0 +1,22 @@
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+paper/*.pdf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Generated figure snippets (already inlined in paper/main.tex)
+code/figs/
+
+# OS
+.DS_Store

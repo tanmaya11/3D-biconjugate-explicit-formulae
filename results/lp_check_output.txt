@@ -1,0 +1,41 @@
+cell type                          cell (active faces)    points  tried  max |f** - LP|  time
+1. Flat                            V1 V2 V3 V4                40     40        4.44e-16    0.1s
+2. Edge with vertices              E14 V2 V3                  40     92        4.55e-11    3.1s
+3. Two skew edges                  E13 E24                    40    384        8.36e-11   15.6s
+4. Star                            E12 E13 E14                40     46        8.78e-11    1.6s
+5. Parallel edges, $V_5$ / $V_6$   E14 E23 V5                 40     55        4.75e-11    4.2s
+5. Parallel edges, $V_5$ / $V_6$   E14 E23 V6                 40     55        7.60e-11    4.2s
+6. Skew edges, cubic               E26 E35 V4                 40    109        8.25e-11    4.1s
+7. Skew edges, quartic             E16 E23 V4                 40    104        5.89e-11    3.8s
+8. Flat with edge point            E14 V3 V7 V8               40    274        1.80e-11   11.7s
+9. Adjacent edges with a vertex    E12 E24 V3                 40     63        6.21e-11    2.4s
+10. Path of three edges            E12 E14 E23                40     67        9.03e-11    2.5s
+11.1 Concave (3 cells)             E24 V1 V3                  40     57        5.17e-11    8.4s
+11.1 Concave (3 cells)             E14 E24 E34                40     56        8.21e-11    8.4s
+11.1 Concave (3 cells)             E24 E34 V1                 40     95        4.60e-11    8.4s
+11.2 Quadratic / linear            E12 E13 E14                40     42        8.09e-11    9.3s
+12.1 Face with a vertex            F123 V4                    40     41        6.68e-11    3.5s
+12.2 Face with an edge             E45 F123                   40     54        7.77e-11    4.5s
+12.3 Two faces                     F123 F345                  40     73        9.00e-11    5.6s
+
+Spot checks of numbers printed in the paper:
+  Sec. 10 value at (1.41,1.67,0.89)      formula 4.2139820536   paper 4.2139820536   (paper: ~4.21398)
+  Sec. 12.2 value at (0,0,3/5)           formula -0.9387702557   paper -0.9387702557
+  Sec. 8 cell volume                     formula 0.2721655270   paper 0.2720000000
+
+% LaTeX rows for Table 5
+1. Flat & tetrahedron E, $x_1x_2+x_2x_3+x_1x_3$ & 40 & $4.4\cdot10^{-16}$\\
+2. Edge with vertices & tetrahedron A, $x_1x_2$ & 40 & $4.6\cdot10^{-11}$\\
+3. Two skew edges & tetrahedron C, $x_1x_2$ & 40 & $8.4\cdot10^{-11}$\\
+4. Star & tetrahedron A, $x_1x_2$ & 40 & $8.8\cdot10^{-11}$\\
+5. Parallel edges, $V_5$ / $V_6$ & octahedron, $x_1x_2$ & 40 / 40 & $4.7\cdot10^{-11}$ / $7.6\cdot10^{-11}$\\
+6. Skew edges, cubic & octahedron, $x_1x_2+x_2x_3+x_1x_3$ & 40 & $8.2\cdot10^{-11}$\\
+7. Skew edges, quartic & 7-vertex polytope, $x_1x_2$ & 40 & $5.9\cdot10^{-11}$\\
+8. Flat with edge point & 8-vertex polytope (Section~\ref{sec:flatedge}) & 40 & $1.8\cdot10^{-11}$\\
+9. Adjacent edges with a vertex & tetrahedron C, $x_1x_2$ & 40 & $6.2\cdot10^{-11}$\\
+10. Path of three edges & tetrahedron C, $x_1x_2+x_2x_3+x_1x_3$ & 40 & $9.0\cdot10^{-11}$\\
+11.1 Concave (3 cells) & tetrahedron A, $x_1^2+x_2^2-x_3^2$ & 120 & $8.2\cdot10^{-11}$\\
+11.2 Quadratic / linear & image of tetrahedron A & 40 & $8.1\cdot10^{-11}$\\
+12.1 Face with a vertex & tetrahedron F, $x_1^2+x_2^2-x_3^2$ & 40 & $6.7\cdot10^{-11}$\\
+12.2 Face with an edge & Prop.~5 polytope & 40 & $7.8\cdot10^{-11}$\\
+12.3 Two faces & Prop.~5 polytope & 40 & $9.0\cdot10^{-11}$\\
