@@ -1,0 +1,1662 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{doi}
+\usepackage{xurl}
+
+% ---------------------------------------------------------------------------
+% Theorem environments: one counter per section, shared (Theorem 9.1, Proposition 9.2, ...)
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% ---------------------------------------------------------------------------
+% Notation
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\PP}{\mathbf{P}}
+\newcommand{\T}{^{\top}}
+\newcommand{\hV}{\widehat V}
+\newcommand{\hx}{\widehat x}
+\newcommand{\fss}{f^{**}}
+\newcommand{\inv}{^{-1}}
+\DeclareMathOperator{\aff}{aff}
+\DeclareMathOperator{\cav}{cav}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\sign}{sign}
+
+\setlength{\jot}{4pt}
+\allowdisplaybreaks
+
+\title{Explicit envelopes of indefinite quadratics on three-dimensional polytopes\\[6pt]
+\large Cell formulas, algebraic complexity, and extensions to quadratic-over-linear functions}
+\date{December 2026}
+\author{Tanmaya Karmarkar\thanks{Computer Science, CMPS, I.~K.~Barber Faculty of Science,
+University of British Columbia Okanagan, 3187 University Way, Kelowna, BC V1V~1V7, Canada.
+E-mail: \texttt{tanmayak@student.ubc.ca}.}
+\and
+Yves Lucet\thanks{Same affiliation. Corresponding author. E-mail: \texttt{yves.lucet@ubc.ca}.}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let
+\[
+f(x)=\tfrac12x\T Qx+q\T x+\kappa
+\]
+be a quadratic function on a polytope $\Omega\subset\R^3$. We describe the convex
+envelope $\fss$ explicitly when $Q$ has at most one positive eigenvalue, and
+extend the results to the corresponding concave-envelope problem, to
+quadratic-over-linear functions, and to the additional cells that arise when $Q$
+has two positive eigenvalues.
+
+The main observation is that the formula on a cell is controlled by the geometry
+of its active faces. Most configurations lead to affine, rational, or quadratic
+formulas. If one genuine free parameter remains, cubic or quartic equations can
+appear. The exceptional configuration of three pairwise skew edges is
+generically algebraic of degree $12$. Under explicit hypotheses its geometric
+Galois group is $S_{12}$, so no expression by radicals exists.
+
+Rather than treating the cell types as unrelated formulas, we derive them from a
+small number of common mechanisms: unique decomposition, a common-point
+Cauchy--Schwarz argument, a parallel-edge Jensen argument, and a one-variable
+projective normal form. We then prove that these mechanisms give all
+full-dimensional cells in general position. The formulas are checked
+independently against a linear-programming computation of the convex envelope.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}
+
+The convex envelope of a function is the largest convex function lying below it.
+Even for a quadratic function, this envelope can have a rich structure when the
+Hessian is indefinite.
+
+We consider
+\[
+f(x)=\tfrac12x\T Qx+q\T x+\kappa
+\]
+on a polytope
+\[
+\Omega\subset\R^3.
+\]
+If $Q\succeq0$, then $f$ is convex and
+\[
+\fss=f.
+\]
+If $Q\preceq0$, the convex envelope is determined by interpolation of the vertex
+values. The interesting case is therefore when $Q$ is indefinite.
+
+Our main question is:
+\begin{quote}
+What functions can occur as pieces of the convex envelope of an indefinite
+quadratic on a three-dimensional polytope?
+\end{quote}
+A second question is:
+\begin{quote}
+How explicitly can these pieces be written?
+\end{quote}
+
+When $Q$ has at most one positive eigenvalue, the relevant contact faces are
+vertices and edges on which $f$ is strictly convex. When $Q$ has two positive
+eigenvalues, strictly convex two-dimensional faces may also occur.
+
+The possible formulas form a natural hierarchy:
+\[
+\text{affine}
+\longrightarrow
+\text{rational}
+\longrightarrow
+\text{quadratic}
+\longrightarrow
+\text{cubic or quartic algebraic}
+\longrightarrow
+\text{degree }12.
+\]
+This hierarchy is geometric. Algebraic complexity appears only when genuine
+freedom remains after the contact constraints and incidence relations have been
+imposed.
+
+For example:
+\begin{itemize}
+\item four contacts determine a supporting plane and hence an affine cell;
+\item one edge and two vertices give a quadratic-over-linear function;
+\item two skew edges give a rational function;
+\item several edges through a common point reduce by Cauchy--Schwarz;
+\item parallel edges reduce by Jensen's inequality;
+\item two skew edges with a vertex can lead to cubic or quartic equations;
+\item three pairwise skew edges generically lead to degree $12$.
+\end{itemize}
+
+The organizing principle is therefore
+\[
+\boxed{
+\text{geometry of active faces}
+\quad\Longrightarrow\quad
+\text{remaining freedom}
+\quad\Longrightarrow\quad
+\text{algebraic complexity}.
+}
+\]
+We show later that, in general position, these possibilities exhaust all
+full-dimensional cells.
+
+% ===========================================================================
+\section{Setup}
+
+For a vertex $V$, write
+\[
+\hV=(1,V),
+\qquad
+\hx=(1,x).
+\]
+For an edge
+\[
+E_{ij}=[V_i,V_j],
+\qquad
+d_{ij}=V_j-V_i,
+\]
+write
+\[
+f(V_i+\tau d_{ij})
+=
+f(V_i)+\beta_{ij}\tau+\alpha_{ij}\tau^2.
+\]
+The edge is strictly convex when
+\[
+\alpha_{ij}>0.
+\]
+If a point on the edge has weight $p$ and position $\tau$, define
+\[
+q=p\tau.
+\]
+Its weighted contribution is
+\[
+p\,f(V_i+\tau d_{ij})
+=
+p\,f(V_i)+\beta_{ij}q+
+\alpha_{ij}\frac{q^2}{p}.
+\]
+We write
+\[
+C_{ij}(p,q)
+=
+p\,f(V_i)+\beta_{ij}q+
+\alpha_{ij}\frac{q^2}{p}.
+\]
+This perspective term is the basic building block for the edge formulas.
+
+\subsection{Contact decompositions}
+
+Suppose $F_1,\ldots,F_r$ are the active faces of a cell. For $x$ in the cell,
+\[
+x=\sum_{k=1}^r\lambda_k y_k,
+\qquad
+y_k\in F_k,
+\qquad
+\lambda_k\ge0,
+\qquad
+\sum_k\lambda_k=1,
+\]
+and
+\[
+\fss(x)
+=
+\min
+\Bigl\{
+\sum_k\lambda_k f(y_k):
+x=\sum_k\lambda_k y_k,\quad y_k\in F_k
+\Bigr\}.
+\]
+At the optimum the $y_k$ are contact points of a common supporting affine
+function. Equivalently, at the corresponding dual point $s$,
+\[
+\fss(x)=s\T x-f^*(s).
+\]
+
+\subsection{Generating faces}
+
+A positive-dimensional face can contribute a contact point only if the
+restriction of $f$ to its affine hull is strictly convex. When $Q$ has at most
+one positive eigenvalue, the generating faces are therefore
+\[
+\text{vertices and strictly convex edges}.
+\]
+When $Q$ has two positive eigenvalues, strictly convex two-faces may also occur.
+
+\subsection{Counting the free parameters}
+
+A face $F_k$ contributes
+\[
+\dim F_k+1
+\]
+parameters: its position inside the face and its weight. The equation
+\[
+\sum_k\lambda_k(1,y_k)=(1,x)
+\]
+imposes four scalar constraints. Thus the expected number of free parameters is
+\[
+d=
+\sum_k(\dim F_k+1)-4.
+\]
+If
+\[
+d=0,
+\]
+the decomposition is generically unique, and the formula is rational. If
+\[
+d>0,
+\]
+an optimization remains. Its complexity depends on the incidence geometry of the
+active faces.
+
+% ===========================================================================
+\section{Unique decompositions}
+
+\subsection{Four vertices}
+
+For four affinely independent vertices $V_1,\dots,V_4$, let
+\[
+M=
+\bigl[\hV_1\ \hV_2\ \hV_3\ \hV_4\bigr].
+\]
+Then
+\[
+(a_1,a_2,a_3,a_4)\T=M\inv\hx,
+\]
+and
+\[
+\boxed{
+\fss(x)=\sum_{k=1}^4a_kf(V_k).
+}
+\]
+Thus the envelope is affine.
+
+\paragraph{Example.}
+For
+\[
+f=x_1x_2+x_2x_3+x_1x_3
+\]
+on
+\[
+V_1=(2,-1,0),\quad
+V_2=(-1,2,1),\quad
+V_3=(0,-1,2),\quad
+V_4=(1,1,-2),
+\]
+there are no convex edges and
+\[
+\boxed{
+\fss(x)=x_1+x_2+x_3-3.
+}
+\]
+
+\subsection{One edge and two vertices}
+
+For active faces $E_{ij},V_m,V_{m'}$,
+\[
+\hx
+=
+a_m\hV_m+
+a_{m'}\hV_{m'}+
+p\hV_i+
+q\,(0,d_{ij}),
+\]
+and
+\[
+\boxed{
+\fss(x)
+=
+a_mf(V_m)+a_{m'}f(V_{m'})
++
+C_{ij}(p,q).
+}
+\]
+Since all four coefficients are affine in $x$, the result is quadratic over
+linear.
+
+For the tetrahedral example with $f=x_1x_2$, active edge $E_{14}$, and vertices
+$V_2,V_3$,
+\[
+\boxed{
+\fss(x)
+=
+\frac35(x_1+2x_2-2x_3)
++
+\frac{(x_1-3x_2+8x_3)^2}
+{20(5-x_1-2x_2+2x_3)}.
+}
+\]
+
+\subsection{Two skew edges}
+
+For active skew edges $E_{ij},E_{kl}$,
+\[
+\hx
+=
+p_1\hV_i+q_1(0,d_{ij})
++
+p_2\hV_k+q_2(0,d_{kl}),
+\]
+hence
+\[
+\boxed{
+\fss(x)
+=
+C_{ij}(p_1,q_1)
++
+C_{kl}(p_2,q_2).
+}
+\]
+The formula is rational. The expanded numerator can be large, but no nonlinear
+optimization is involved: the decomposition is unique.
+
+% ===========================================================================
+\section{Faces meeting at a common point}
+
+Suppose
+\[
+\aff F_k=P+L_k
+\]
+for the active positive-dimensional faces. Write
+\[
+x-P
+=
+\sum_j\mu_j(W_j-P)+
+\sum_kY_k,
+\qquad
+Y_k\in L_k.
+\]
+Set
+\[
+\bar\mu=1-\sum_j\mu_j,
+\qquad
+q_k=\tfrac12Y_k\T QY_k,
+\qquad
+g=\nabla f(P).
+\]
+Then
+\[
+\boxed{
+\fss(x)
+=
+\sum_j\mu_jf(W_j)
++
+\bar\mu f(P)
++
+g\T\sum_kY_k
++
+\frac{
+\bigl(\sum_k\sqrt{q_k}\bigr)^2
+}{\bar\mu}.
+}
+\]
+Indeed, after expanding $f$ at $P$, the remaining optimization is
+\[
+\min_{\lambda_k>0,\ \sum\lambda_k=\bar\mu}
+\sum_k\frac{q_k}{\lambda_k},
+\]
+and Cauchy--Schwarz gives
+\[
+\sum_k\frac{q_k}{\lambda_k}
+\ge
+\frac{(\sum_k\sqrt{q_k})^2}{\bar\mu}.
+\]
+
+\subsection{Star of three edges}
+
+For three active edges through $V$,
+\[
+x-V=\sum_kw_kd_k,
+\]
+and since
+\[
+q_k=\alpha_kw_k^2,
+\]
+we obtain
+\[
+\boxed{
+\fss(x)
+=
+f(V)+
+\sum_k\beta_kw_k+
+\Bigl(
+\sum_k\sqrt{\alpha_k}\,w_k
+\Bigr)^2.
+}
+\]
+For $f=x_1x_2$ on the tetrahedron of the original manuscript this becomes
+\[
+\boxed{
+\fss(x)
+=
+\Bigl[
+\frac{\sqrt3}{5}(x_1+2x_2-2x_3)
++
+\frac1{10}(x_1-3x_2+8x_3)
+\Bigr]^2.
+}
+\]
+
+\subsection{Two adjacent edges and a vertex}
+
+If two active edges meet at $V$, and $W$ is another active vertex,
+\[
+x-V=\mu(W-V)+w_1d_1+w_2d_2.
+\]
+Then
+\[
+\boxed{
+\fss(x)
+=
+(1-\mu)f(V)+\mu f(W)
++\beta_1w_1+\beta_2w_2
++
+\frac{
+(\sqrt{\alpha_1}w_1+\sqrt{\alpha_2}w_2)^2
+}{1-\mu}.
+}
+\]
+In the tetrahedral example of the manuscript this simplifies to
+\[
+\boxed{
+\fss(x)
+=
+\frac{x_1(3x_1-x_2+3)}
+{x_1-2x_2+6}.
+}
+\]
+
+% ===========================================================================
+\section{Parallel edges}
+
+Suppose the active edges lie on
+\[
+P_k+\R e.
+\]
+Write
+\[
+f(P_k+te)=
+\mu_k+a(t-\bar t_k)^2,
+\qquad
+a=\tfrac12e\T Qe>0.
+\]
+If the edge weights are $\lambda_k$ and $T$ is the total weighted displacement in
+direction $e$, Jensen's inequality gives
+\[
+\boxed{
+\fss(x)
+=
+\sum_j\nu_jf(W_j)
++
+\sum_k\lambda_k\mu_k
++
+\frac a\Lambda
+\Bigl(
+T-\sum_k\lambda_k\bar t_k
+\Bigr)^2,
+}
+\]
+where
+\[
+\Lambda=\sum_k\lambda_k.
+\]
+The optimal contact points all have the same offset from the line minimizers.
+
+For two parallel edges and a vertex, the formula is quadratic over linear. For
+three parallel edges with no additional vertex,
+\[
+\Lambda=1,
+\]
+so the result is a quadratic polynomial.
+
+% ===========================================================================
+\section{A path of three edges}
+
+Let the active edges form
+\[
+A-B-C-D.
+\]
+Let $b_A,b_B,b_C,b_D$ be the barycentric coordinates of $x$ with respect to
+$A,B,C,D$, and write
+\[
+\rho_1=\sqrt{\alpha_{AB}},
+\qquad
+\rho_2=\sqrt{\alpha_{BC}},
+\qquad
+\rho_3=\sqrt{\alpha_{CD}}.
+\]
+Set
+\[
+\sigma
+=
+b_A\rho_1+
+(b_C+b_D)\rho_2-
+b_D\rho_3.
+\]
+Then
+\[
+\boxed{
+\fss(x)
+=
+\sum_vb_vf(v)
+-
+b_A\rho_1^2
+-
+b_C\rho_2^2
+-
+b_D(\rho_3-\rho_2)^2
++
+\sigma^2.
+}
+\]
+Thus the cell formula is quadratic.
+
+The formula is most naturally understood through interpolation gain. Along an
+edge $UV$,
+\[
+f\bigl((1-\tau)U+\tau V\bigr)
+=
+(1-\tau)f(U)+\tau f(V)
+-\alpha\tau(1-\tau).
+\]
+The contact decomposition maximizes the total gain, and stationarity gives the
+balance equations
+\[
+\rho_1(1-\tau_1)=\rho_2\tau_2,
+\]
+\[
+\rho_2(1-\tau_2)=\rho_3\tau_3.
+\]
+The same derivation works when one or both internal intersections are virtual
+intersections of supporting lines.
+
+% ===========================================================================
+\section{Two skew edges and a vertex}
+
+Let the active faces be two skew edges
+\[
+P+\tau_1d_1,
+\qquad
+R+\tau_2d_2,
+\]
+and a vertex $W$. There is one free decomposition parameter. After
+parameterizing the affine family, two generic normal forms occur.
+
+\subsection{Cubic case}
+
+If one edge weight is constant along the family,
+\[
+F(\mu)
+=
+K+M\mu+N\mu^2+\frac G\mu.
+\]
+Stationarity gives
+\[
+\boxed{
+2N\mu^3+M\mu^2-G=0.
+}
+\]
+Hence the generic degree is $3$.
+
+In the octahedral example of the manuscript the relevant edge weight satisfies
+such a cubic; once the correct real root is selected, all remaining quantities
+are rational in that root.
+
+\subsection{Quartic case}
+
+If both edge weights vary, use a projective coordinate $\lambda$ in which their
+zeroes are
+\[
+0,\qquad1.
+\]
+Then
+\[
+\boxed{
+F(\lambda)
+=
+K+M\lambda+
+\frac G\lambda+
+\frac H{1-\lambda}.
+}
+\]
+The stationarity equation is
+\[
+M-\frac G{\lambda^2}
++\frac H{(1-\lambda)^2}=0.
+\]
+After clearing denominators this is quartic. Thus
+\[
+\boxed{
+\deg\fss=4
+}
+\]
+generically.
+
+Ferrari's formula gives an explicit radical expression, but the projective
+normal form above is the more useful structural result.
+
+% ===========================================================================
+\section{Three-edge configurations beyond the star and path}
+
+\subsection{Two intersecting edge lines and a third edge}
+
+Let the first two supporting lines meet at $A$, and let the third edge lie on
+\[
+D+\R d_3.
+\]
+After applying the common-point formula to the first two edges, one parameter
+remains. If $\mu$ is their total weight, then
+\[
+\boxed{
+\fss(x)
+=
+C(x)
++
+\min_{0<\mu<1}
+\Bigl[
+\frac{a(x)^2}{\mu}
++
+\frac{E(x)^2}{1-\mu}
++
+\eta\mu
+\Bigr].
+}
+\]
+Here $C,a,E$ are affine in $x$, while $\eta$ is constant for the configuration.
+
+If
+\[
+\eta=0,
+\]
+then
+\[
+\fss(x)
+=
+C(x)+\bigl(|a(x)|+|E(x)|\bigr)^2.
+\]
+If
+\[
+\eta\neq0,
+\]
+the stationarity equation is generically quartic.
+
+\subsection{Geometric meaning of \texorpdfstring{$\eta$}{eta}}
+
+Let $X$ be the intersection of the third edge line with the plane of the first
+two. Let $F$ denote the convex envelope generated by the first pair in that
+plane. Then
+\[
+\boxed{
+\eta=F(X)-f(X).
+}
+\]
+If $F(X)$ uses $y_1,y_2$ with weights $\theta_1,\theta_2$, then
+\[
+\eta
+=
+\tfrac12\theta_1\theta_2\,
+Q(y_1-y_2).
+\]
+Thus the quartic is controlled by a geometric mismatch between $f$ and the
+two-face envelope at the intersection point $X$.
+
+\subsection{Two parallel edges and a third edge}
+
+Applying the parallel-edge formula to the first pair again leaves a one-variable
+problem with the same normal form. Hence this family is generically quartic,
+with rational degeneracies.
+
+\subsection{Three parallel edges}
+
+If all three edges are parallel, the Jensen formula applies directly. For
+\[
+f=x_3^2-x_1^2-x_2^2
+\]
+on the triangular prism of the manuscript,
+\[
+\boxed{
+\fss(x)=x_3^2-1.
+}
+\]
+
+% ===========================================================================
+\section{Three pairwise skew edges}
+
+The final three-edge configuration is fundamentally different. Let the active
+faces be three pairwise skew edges
+\[
+P_k+\tau d_k,
+\qquad
+k=1,2,3.
+\]
+Two genuine finite parameters remain. Neither the common-point nor the parallel
+reduction applies. We now state the degree and Galois results separately, since
+they require different hypotheses.
+
+\begin{theorem}[Algebraic degree]\label{thm:degree}
+Let
+\[
+T=\{g_1=g_2=g_3\}\subset\PP^3
+\]
+be the tie locus of the three edge conjugate pieces. Assume:
+\begin{enumerate}
+\item $T$ is a smooth complete intersection of the two quadrics
+\[
+g_1-g_2=0,\qquad g_2-g_3=0;
+\]
+\item for some $x_0$, the incidence equation
+\[
+H_{x_0}(s)=0
+\]
+meets $T$ in $12$ distinct points.
+\end{enumerate}
+Then the generic fiber of the contact map has $12$ points and
+\[
+\boxed{
+[\C(x)(s):\C(x)]=12.
+}
+\]
+Moreover,
+\[
+\boxed{
+\C(x)(\fss)
+=
+\C(x)(s),
+}
+\]
+and hence
+\[
+\boxed{
+\deg_{\C(x)}\fss=12.
+}
+\]
+\end{theorem}
+
+\begin{proof}
+Since $T$ is a smooth complete intersection of two quadrics in $\PP^3$, it is a
+smooth irreducible curve of degree $4$.
+
+Away from the finitely many values where the three contact points become
+collinear, consider the incidence variety
+\[
+I=
+\Bigl\{
+(s,x):
+s\in T,\;
+x\in
+\aff
+\{m_1(s),m_2(s),m_3(s)\}
+\Bigr\}.
+\]
+The fiber over a fixed $s$ is a plane, so $I$ is irreducible of dimension $3$.
+
+For fixed $x$, the condition
+\[
+x\in
+\aff
+\{m_1(s),m_2(s),m_3(s)\}
+\]
+is the cubic equation
+\[
+H_x(s)=0.
+\]
+Thus a fiber of $I\to\C^3$ is
+\[
+T\cap\{H_x=0\}.
+\]
+Since $T$ has degree $4$ and $H_x$ has degree $3$, B\'ezout's theorem gives at
+most
+\[
+4\cdot3=12
+\]
+points, counted with multiplicity.
+
+By assumption, one fiber contains $12$ distinct points. Hence the generic fiber
+has degree $12$. Therefore
+\[
+[\C(x)(s):\C(x)]=12.
+\]
+
+Finally,
+\[
+\fss=s\T x-g_1(s)
+\]
+shows that $\fss\in\C(x)(s)$. Conversely, on the smooth locus,
+\[
+\nabla\fss=s.
+\]
+The derivations $\partial/\partial x_i$ extend uniquely to the finite separable
+extension generated by $\fss$, so the components of $s$ lie in $\C(x)(\fss)$.
+Hence
+\[
+\C(x)(\fss)
+=
+\C(x)(s),
+\]
+and $\fss$ itself has degree $12$.
+\end{proof}
+
+\begin{proposition}[Arithmetic Galois group from specialization]\label{prop:arith}
+Assume the data are rational and let
+\[
+P(z,x)\in\Q(x)[z]
+\]
+be the irreducible degree-$12$ polynomial of a primitive contact parameter.
+Suppose $x=x_0$ is a good rational specialization: the leading coefficient and
+discriminant do not vanish at $x_0$, and the specialized polynomial
+\[
+P(z,x_0)
+\]
+has Galois group $S_{12}$ over $\Q$. Then the arithmetic Galois group of $P$
+over $\Q(x)$ is
+\[
+\boxed{S_{12}}.
+\]
+\end{proposition}
+
+\begin{proof}[Reason]
+For a good specialization, the Galois group of the specialized polynomial
+embeds, up to conjugacy, into the generic arithmetic Galois group. Since the
+specialized group is already $S_{12}$, the generic arithmetic group must also be
+$S_{12}$.
+\end{proof}
+
+\begin{proposition}[Geometric Galois group]\label{prop:geom}
+Under the hypotheses above, let
+\[
+G_{\mathrm{geom}}
+\]
+be the Galois group after extending constants from $\Q$ to $\C$. Then
+\[
+G_{\mathrm{geom}}
+\trianglelefteq S_{12}.
+\]
+Since the polynomial remains irreducible over $\C(x)$, $G_{\mathrm{geom}}$ is
+transitive. Therefore
+\[
+\boxed{
+G_{\mathrm{geom}}=A_{12}
+\quad\text{or}\quad
+S_{12}.
+}
+\]
+In particular, either possibility is nonsolvable. Thus the degree-$12$ envelope
+cannot be expressed by radicals over $\C(x)$.
+\end{proposition}
+
+\paragraph{Distinguishing $A_{12}$ from $S_{12}$.}
+Let
+\[
+\Delta(x)
+\]
+be the discriminant of a monic primitive polynomial. If
+\[
+G_{\mathrm{geom}}\subset A_{12},
+\]
+then
+\[
+\sqrt{\Delta(x)}
+\]
+belongs to an extension obtained by adjoining constants. Equivalently,
+\[
+\Delta(x)=c\,h(x)^2
+\]
+for some
+\[
+c\in\Q^\times,
+\qquad
+h(x)\in\Q(x).
+\]
+Consequently, for any two good rational specializations $x_0,x_1$,
+\[
+\frac{\Delta(x_0)}{\Delta(x_1)}
+\]
+must be a rational square. Hence:
+\begin{quote}
+If two good rational specializations have a discriminant ratio that is not a
+square in $\Q$, then
+\[
+\boxed{
+G_{\mathrm{geom}}=S_{12}.
+}
+\]
+\end{quote}
+This is the criterion used in the examples.
+
+\begin{proposition}[Stability near a verified example]\label{prop:stable}
+Suppose a particular set of data $b_0$ satisfies the hypotheses of
+Theorem~\ref{thm:degree} and has geometric monodromy group $S_{12}$. Choose
+finitely many loops in the complement of the branch locus whose monodromy
+permutations generate $S_{12}$. Then, after shrinking to a sufficiently small
+neighborhood of $b_0$ in parameter space such that
+\begin{itemize}
+\item the tie curve remains smooth;
+\item the selected base point stays off the branch locus;
+\item the chosen loops stay disjoint from the moving branch locus;
+\item the leading coefficient does not vanish along the loops,
+\end{itemize}
+the same monodromy permutations persist. Therefore the geometric group for every
+parameter value in this neighborhood contains $S_{12}$, and hence is again
+\[
+\boxed{S_{12}}.
+\]
+\end{proposition}
+
+Thus degree $12$ and the $S_{12}$ monodromy are stable on an open neighborhood
+of a verified example, provided these nondegeneracy conditions are maintained.
+
+\subsection{Verification on the twisted prism}
+
+For the twisted-prism example and the rational examples studied in the
+manuscript, the pencil generated by
+\[
+g_1-g_2,\qquad
+g_2-g_3
+\]
+has a binary-quartic discriminant with four distinct roots. This verifies
+smoothness of the complete intersection.
+
+At selected rational points of the cells, the eliminant has degree $12$ and is
+irreducible over $\Q$. Factoring modulo suitable primes gives Frobenius cycle
+types including
+\[
+(11,1)
+\]
+and
+\[
+(9,2,1).
+\]
+The latter yields a transposition after taking a suitable power, while the
+former gives the required primitivity behavior. The resulting arithmetic Galois
+group is $S_{12}$.
+
+For the twisted prism and additional random examples, discriminants at rational
+specializations have ratios that are not rational squares. Hence the geometric
+group is also
+\[
+\boxed{S_{12}}.
+\]
+Therefore these cells admit no formula by radicals. This is stronger than saying
+that a radical formula has not been found: the obstruction is intrinsic.
+
+% ===========================================================================
+\section{Two positive eigenvalues}
+
+Suppose
+\[
+\sign(Q)=(+,+,-).
+\]
+Then strictly convex two-dimensional faces can occur. The geometry nevertheless
+restricts the possibilities sharply.
+
+\begin{proposition}[Only one companion contact]\label{prop:companion}
+If a full-dimensional cell contains a contact point in the relative interior of
+a strictly convex two-face $F$, then there is exactly one additional contact
+point. It lies in
+\begin{itemize}
+\item a vertex;
+\item a convex edge; or
+\item another strictly convex two-face.
+\end{itemize}
+Thus the only new cell types are
+\[
+\boxed{
+F+V,\qquad F+E,\qquad F+F.
+}
+\]
+\end{proposition}
+
+\begin{proof}[Proof idea]
+Let
+\[
+h=f-\ell,
+\]
+where $\ell$ is the supporting affine function. The zero set $h=0$ is a
+two-sheeted hyperboloid. Two contact points cannot lie on the same sheet because
+the open segment between them would enter
+\[
+h<0,
+\]
+contradicting
+\[
+\ell\le f
+\]
+on the polytope. Thus a contact in a strictly convex face has at most one
+companion contact.
+\end{proof}
+
+% ===========================================================================
+\section{Face with a vertex}
+
+Let $F$ lie in
+\[
+n\T y=n\T P,
+\]
+and let $V$ be the other active face. Set
+\[
+a=
+\frac{n\T(x-P)}
+{n\T(V-P)}
+\]
+and
+\[
+y=\frac{x-aV}{1-a}.
+\]
+Then
+\[
+\boxed{
+\fss(x)
+=
+a f(V)+(1-a)f(y).
+}
+\]
+The result is quadratic over linear.
+
+For the example with
+\[
+f=x_1^2+x_2^2-x_3^2
+\]
+and active face $F_{123}$ and vertex $V_4$,
+\[
+\boxed{
+\fss(x)
+=
+\frac{
+9x_1^2+4x_1x_2-12x_1x_3+7x_1
++9x_2^2-12x_2x_3+7x_2
++11x_3^2-21x_3
+}{
+x_1+x_2-3x_3+7
+}.
+}
+\]
+
+% ===========================================================================
+\section{Face with an edge}
+
+If the edge line meets the face plane at a finite point $P$, the common-point
+formula gives
+\[
+\boxed{
+\fss(x)
+=
+f(P)+
+\nabla f(P)\T(x-P)
++
+\Bigl(
+\sqrt{q_F(x)}
++
+\sqrt{q_E(x)}
+\Bigr)^2.
+}
+\]
+Only one genuine square root remains.
+
+For the example with active $F_{123}$ and $E_{45}$, setting
+\[
+S=(x_1-2x_3+3)^2+x_2^2,
+\]
+gives
+\[
+\boxed{
+\fss(x)
+=
+\bigl(
+\sqrt S+\sqrt3\,x_3
+\bigr)^2
+-6x_1-9.
+}
+\]
+Thus the square root cannot generally be removed.
+
+If the edge is parallel to the face plane, the relation occurs at infinity and
+the formula becomes rational:
+\[
+\boxed{
+\fss(x)
+=
+f(x)+
+\frac{1-\lambda}{2\lambda}\,
+Q(w_\perp).
+}
+\]
+
+% ===========================================================================
+\section{Two strictly convex faces}
+
+Suppose the two active face planes meet in
+\[
+P+\R e.
+\]
+After completing the square along $e$, the remaining minimization reduces to a
+Euclidean distance problem. The result is
+\[
+\boxed{
+\fss(x)
+=
+f(P)
++
+\nabla f(P)\T(x-P)
++
+a(r_1-r_2)^2
++
+\bigl(
+\sqrt{\kappa_1}|\alpha_1|
++
+\sqrt{\kappa_2}|\alpha_2|
+\bigr)^2.
+}
+\]
+Since the signs of $\alpha_1,\alpha_2$ are fixed on a cell, the formula is
+quadratic.
+
+In the example from the manuscript this simplifies to
+\[
+\boxed{
+\begin{aligned}
+\fss(x)
+={}&
+x_1^2+x_2^2
++(\sqrt2-2)x_1x_3
++(2-\sqrt2)x_2x_3\\
+&+(3-2\sqrt2)x_3^2
++(3\sqrt2-6)x_3.
+\end{aligned}
+}
+\]
+
+% ===========================================================================
+\section{Concave envelopes}
+
+If $Q$ has one negative eigenvalue, then $-f$ has one positive eigenvalue.
+Therefore
+\[
+\boxed{
+\cav f
+=
+-\conv(-f).
+}
+\]
+No new cell formulas are needed.
+
+% ===========================================================================
+\section{Quadratic-over-linear functions}
+
+Let
+\[
+T(x)
+=
+\frac{Ax+b}{g\T x+h},
+\qquad
+g\T x+h>0,
+\]
+and define
+\[
+f'(x')
+=
+\frac{cf(x)+k\T x+m}
+{g\T x+h},
+\qquad
+c>0,
+\qquad
+x'=T(x).
+\]
+Then
+\[
+\boxed{
+f'^{**}(x')
+=
+\frac{
+c\fss(x)+k\T x+m
+}{
+g\T x+h
+},
+\qquad
+x=T\inv(x').
+}
+\]
+The cells of $f'^{**}$ are the images under $T$ of those of $\fss$. Thus the
+entire classification extends to positive quadratic-over-linear functions
+obtained by linear-fractional transformation.
+
+% ===========================================================================
+\section{Completeness of the classification}
+
+\begin{lemma}[Dimension count]\label{lem:count}
+Let a full-dimensional cell have active faces
+\[
+F_1,\ldots,F_m.
+\]
+Then
+\[
+\boxed{
+\sum_{k=1}^m(\dim F_k+1)\ge4.
+}
+\]
+Their affine hulls must span $\R^3$. For data in general position,
+\[
+\boxed{
+m\le4.
+}
+\]
+For arbitrary data, every point of a cell can be represented using contact
+points from at most four active faces.
+\end{lemma}
+
+\subsection{Four active faces}\label{sec:four}
+
+If four faces are active in general position, the dual point is isolated: the
+four conjugate pieces tie at a single supporting plane
+\[
+\ell(x)=c+s\T x.
+\]
+Hence every such cell is flat:
+\[
+\boxed{
+\fss(x)=c+s\T x.
+}
+\]
+The four contacts need not all be vertices. For a vertex $V_k$,
+\[
+c+s\T V_k=f(V_k).
+\]
+For an active edge $E_{ij}$,
+\[
+\boxed{
+4\alpha_{ij}
+\bigl(
+f(V_i)-c-s\T V_i
+\bigr)
+=
+(s\T d_{ij}-\beta_{ij})^2,
+}
+\]
+and its contact point is
+\[
+\tau_{ij}
+=
+\frac{s\T d_{ij}-\beta_{ij}}
+{2\alpha_{ij}}.
+\]
+Among the algebraic solutions for $c,s$, the relevant one is selected by
+\[
+0<\tau_{ij}<1
+\]
+for every active edge and by the global supporting condition
+\[
+\ell\le f
+\]
+on every generating face. Thus edge contacts may make the coefficients $c,s$
+algebraic, but the cell formula itself remains affine in $x$.
+
+\paragraph{Example.}
+In the eight-vertex example of the manuscript, the active faces are
+\[
+E_{14},\quad V_3,\quad V_7,\quad V_8.
+\]
+Solving the four contact equations gives coefficients involving $\sqrt6$, but
+\[
+\fss(x)=c+s\T x
+\]
+is still an affine function on the cell. This is now naturally part of the
+four-active-face case rather than a separate cell mechanism.
+
+\begin{theorem}[Complete list]\label{thm:complete}
+For data in general position, every full-dimensional cell is one of the
+following.
+\begin{center}\upshape
+\begin{tabular}{@{}lll@{}}
+\toprule
+Active faces & Geometry & Formula\\
+\midrule
+$E+E$ & skew & rational\\
+$E+V+V$ & --- & rational\\
+$E+E+V$ & intersecting lines & rational\\
+$E+E+V$ & parallel lines & rational\\
+$E+E+V$ & skew lines & degree $3$ or $4$\\
+$E+E+E$ & concurrent & rational/quadratic\\
+$E+E+E$ & all parallel & quadratic\\
+$E+E+E$ & path & quadratic/rational\\
+$E+E+E$ & one intersecting pair & quartic or rational\\
+$E+E+E$ & pairwise skew & degree $12$\\
+four active faces & any admissible contacts & affine\\
+$F+V$ & two positive eigenvalues & quadratic/linear\\
+$F+E$ & two positive eigenvalues & one square root\\
+$F+F$ & two positive eigenvalues & quadratic\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\begin{proof}
+With at most one positive eigenvalue, the generating faces are vertices and
+convex edges. By Lemma~\ref{lem:count}, a full-dimensional generic cell has at
+most four active faces. Four active faces give the flat case of
+Section~\ref{sec:four}. Two active faces must be two skew edges in order to span
+three dimensions. Three active faces are
+\[
+E+V+V,\qquad
+E+E+V,\qquad
+E+E+E.
+\]
+
+For $E+E+V$, the two edge lines may
+\begin{itemize}
+\item meet at the vertex;
+\item meet at another point;
+\item be parallel;
+\item be skew.
+\end{itemize}
+These are respectively covered by the common-point formula, the common-point
+formula with a virtual intersection, the parallel formula, and the cubic/quartic
+one-parameter case.
+
+For three edges, classify the three projective lines by the number $p$ of
+intersecting pairs. If
+\[
+p=3,
+\]
+the lines are concurrent or all parallel, since three coplanar lines do not span
+$\R^3$. If
+\[
+p=2,
+\]
+the lines form a path, possibly with virtual intersections. If
+\[
+p=1,
+\]
+the one-variable quartic normal form applies. If
+\[
+p=0,
+\]
+the lines are pairwise skew and Theorem~\ref{thm:degree} applies.
+
+When $Q$ has two positive eigenvalues, Proposition~\ref{prop:companion} shows
+that a strictly convex two-face can have only one companion contact. Hence only
+\[
+F+V,\qquad F+E,\qquad F+F
+\]
+must be added. This proves completeness.
+\end{proof}
+
+% ===========================================================================
+\section{Nongeneric data}
+
+General position is needed for the clean classification of active families and
+for the generic algebraic degrees. It is not needed for the local formulas.
+
+For example, for
+\[
+f=x_3^2-x_1^2-x_2^2
+\]
+on a suitable pentagonal prism, all five lateral edges are simultaneously active.
+Nevertheless every point is supported by a subfamily of at most four contacts,
+and the parallel-edge formula gives
+\[
+\boxed{
+\fss(x)=x_3^2-1.
+}
+\]
+Thus nongeneric data can increase the number of simultaneous contacts without
+producing new local formula types.
+
+% ===========================================================================
+\section{Number of cells}
+
+There is no exact formula depending only on the number $n$ of vertices. However:
+
+\begin{proposition}\label{prop:ncells}
+For data in general position,
+\[
+\boxed{
+\#\{\text{full-dimensional cells}\}=O(n^4).
+}
+\]
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+There are
+\[
+N=O(n)
+\]
+generating faces. Fix a family of $m\le4$ faces. The corresponding dual tie
+variety has dimension
+\[
+4-m.
+\]
+The validity region is cut by $O(N)$ bounded-degree algebraic conditions, so
+standard sign-condition bounds \cite{BPR} give
+\[
+O(N^{4-m})
+\]
+connected components per fixed active family. There are
+\[
+O(N^m)
+\]
+families of size $m$. Thus each $m$ contributes
+\[
+O(N^mN^{4-m})=O(N^4),
+\]
+and therefore
+\[
+O(n^4)
+\]
+overall.
+\end{proof}
+
+% ===========================================================================
+\section{Tetrahedra}
+
+For a tetrahedron the convex edges form a graph on four vertices. Up to symmetry
+there are eleven possibilities, all of which occur for quadratics with one
+positive eigenvalue. A useful restriction is the following.
+
+\begin{remark}\label{rem:endpoint}
+An interior contact point of an active edge and an endpoint of that same edge
+cannot both be contacts of the same supporting plane. Indeed, if
+\[
+h=f-\ell
+\]
+along the edge, then at an interior contact point
+\[
+h(\tau)
+=
+\alpha(\tau-\tau_0)^2.
+\]
+Thus $h$ vanishes only at $\tau_0$. This immediately rules out several apparent
+tetrahedral active families.
+\end{remark}
+
+% ===========================================================================
+\section{Computational verification}
+
+Each formula was compared independently with a linear-programming computation of
+$\fss$. For a fixed $x$, the LP is
+\[
+\min\sum_i\lambda_i f(p_i)
+\]
+subject to
+\[
+\sum_i\lambda_i(1,p_i)=(1,x),
+\qquad
+\lambda_i\ge0.
+\]
+The problem is solved by column generation. The vertices are the initial
+columns. The dual solution yields an affine minorant
+\[
+\ell.
+\]
+For every edge and two-face, the minimum of
+\[
+f-\ell
+\]
+is computed, and a violating point is added whenever that minimum is below the
+tolerance. At termination,
+\[
+\ell\le f+10^{-10}
+\]
+on every relevant face. Thus the dual solution provides a numerical certificate
+of the envelope rather than merely testing a finite sample of possible contacts.
+
+Across all catalog examples, the explicit formulas agree with the LP values to
+approximately
+\[
+10^{-10},
+\]
+consistent with the chosen tolerance. The degree and Galois computations are
+separate exact calculations.
+
+% ===========================================================================
+\section{Discussion}
+
+The classification suggests a simple principle. The first quantity is
+\[
+d=
+\sum_k(\dim F_k+1)-4,
+\]
+the number of free parameters after the linear decomposition constraints. But
+$d$ is only a starting point. Incidence geometry may remove apparent freedom.
+
+If the active affine hulls meet at a common point, Cauchy--Schwarz solves the
+remaining minimization. If the relevant relation occurs at infinity, as for
+parallel edges, Jensen's inequality does the same.
+
+If one genuine finite parameter survives, the objective reduces to
+\[
+K+M\lambda+
+\frac G\lambda+
+\frac H{1-\lambda}
+\]
+or a degeneration of it, producing cubic or quartic algebraic functions. If two
+genuine finite parameters survive, as for three pairwise skew edges, the degree
+can jump to $12$. Thus
+\[
+\begin{array}{ccl}
+\text{no genuine freedom}
+&\Rightarrow&
+\text{rational},\\[1mm]
+\text{freedom removed geometrically}
+&\Rightarrow&
+\text{rational or quadratic},\\[1mm]
+\text{one genuine parameter}
+&\Rightarrow&
+\text{degree }3\text{ or }4,\\[1mm]
+\text{two genuine parameters}
+&\Rightarrow&
+\text{degree }12\text{ can occur}.
+\end{array}
+\]
+
+The three-skew-edge case is particularly significant. The degree-$12$ result
+alone already shows that this cell is qualitatively more complicated than the
+other cases. The Galois computation goes further: in verified examples the
+obstruction to a radical formula is intrinsic.
+
+% ===========================================================================
+\section{Conclusion}
+
+We have classified the full-dimensional pieces of the convex envelope of a
+quadratic on a three-dimensional polytope.
+
+For a quadratic with at most one positive eigenvalue, the generating faces are
+vertices and convex edges. Every generic cell is determined by at most four
+active faces, and the geometry of their affine hulls determines the formula.
+
+Most configurations have elementary formulas. Unique decompositions give
+rational functions. Concurrent faces reduce through Cauchy--Schwarz. Parallel
+faces reduce through Jensen's inequality. One genuine projective parameter
+produces cubic or quartic equations.
+
+The exceptional configuration consists of three pairwise skew edges. Under the
+smoothness and transversality hypotheses of Theorem~\ref{thm:degree}, the
+generic algebraic degree is $12$. For the verified rational examples,
+specialization and discriminant calculations give geometric Galois group
+$S_{12}$. Hence no formula by radicals exists on these cells.
+
+When $Q$ has two positive eigenvalues, strictly convex two-faces appear, but the
+hyperboloid geometry restricts them to only three additional families:
+\[
+F+V,\qquad F+E,\qquad F+F.
+\]
+The same framework also gives concave envelopes and, under positive
+linear-fractional transformations, quadratic-over-linear functions.
+
+Dimension three is therefore rich enough to exhibit the complete transition from
+affine and rational envelope pieces to genuinely nonsolvable algebraic ones,
+while remaining sufficiently structured for a complete geometric classification.
+
+Natural next questions include the corresponding classification in dimensions
+four and higher and the development of algorithms that construct the
+subdivision directly from the upper envelope of the conjugate pieces.
+
+% ===========================================================================
+\section*{Statements and declarations}
+\sloppy
+
+\paragraph{Funding.} This work was supported by Discovery Grant RGPIN-2018-03928
+from the Natural Sciences and Engineering Research Council of Canada (NSERC).
+
+\paragraph{Competing interests.} The authors have no competing interests relevant
+to the content of this article.
+
+\paragraph{Code availability.} The scripts used to check the formulas against
+linear programming, compute the algebraic examples, and generate the figures are
+available in the repository cited in the original manuscript.
+
+\paragraph{Author contributions.} Both authors contributed equally to this work.
+
+\paragraph{Use of AI tools.} The large language model Claude (Anthropic) was used
+to assist with typesetting, figure generation, and implementation and execution
+of the linear-programming checks. The authors checked the mathematical arguments
+and take responsibility for the final content.
+
+\nocite{KL-nvar,KL-polygon,KL-cao,Locatelli2016,RW}
+\begin{thebibliography}{9}
+\bibitem{KL-nvar}
+T.~Karmarkar and Y.~Lucet.
+\newblock The conjugate and the convex envelope of piecewise linear-quadratic
+functions in several variables.
+\newblock Manuscript, 2026.
+
+\bibitem{KL-polygon}
+T.~Karmarkar and Y.~Lucet.
+\newblock The convex envelope of a bivariate indefinite quadratic on a convex
+polygon: subdivision and closed forms.
+\newblock Manuscript, 2026.
+
+\bibitem{KL-cao}
+T.~Karmarkar and Y.~Lucet.
+\newblock Computing the convex envelope of bivariate piecewise linear-quadratic
+functions in linear time.
+\newblock \emph{Comput.\ Optim.\ Appl.} 94:747--780, 2026.
+
+\bibitem{Locatelli2016}
+M.~Locatelli.
+\newblock Polyhedral subdivisions and functional forms for the convex envelopes
+of bilinear, fractional and other bivariate functions over general polytopes.
+\newblock \emph{J.\ Global Optim.} 66(4):629--668, 2016.
+
+\bibitem{BPR}
+S.~Basu, R.~Pollack and M.-F.~Roy.
+\newblock \emph{Algorithms in Real Algebraic Geometry}, 2nd ed.
+\newblock Springer, 2006.
+
+\bibitem{RW}
+R.~T. Rockafellar and R.~J.-B. Wets.
+\newblock \emph{Variational Analysis}.
+\newblock Springer, 1998.
+\end{thebibliography}
+
+\end{document}

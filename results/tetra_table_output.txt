@@ -1,0 +1,14 @@
+260 instances
+none                 0    43  1
+one edge             1    47  2, 8
+two adjacent         2    48  2, 9
+two disjoint         2     5  3
+triangle             3     5  2, 9
+star                 3    17  2, 4, 9
+path                 3    13  2, 3, 9, 10
+4-cycle              4    15  3, 9, 10
+triangle + pendant   4    23  2, 3, 4, 9, 10
+all but one          5    31  2, 3, 4, 9, 10
+all six              6    13  3, 4, 9, 10
+
+Note: the single type-8 point for 'one edge' is an LP artifact (active set E14, V2, V3, V4 contains an endpoint of the active edge, impossible by the remark 'an edge and its endpoint'; all 155 nearby points are type 2). It is excluded from the paper's table.
